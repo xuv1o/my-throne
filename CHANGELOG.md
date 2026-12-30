@@ -1,3 +1,10 @@
+#### 1.5.0-my-throne.2
+
+- Open, save, and validate native Xray JSON from the Xray profile editor.
+- Configure managed Xray routing strategy, policy JSON, access logging, and DNS logging.
+- Expose the Xray controls and traffic polling interval through the settings API.
+- Build desktop packages for Windows, macOS, and Linux, plus the Android core library.
+
 #### 1.5.0-my-throne.1
 
 - Add Russia Direct with service-specific bypass rules for VK, Mail.ru, Yandex, and Russian banks.

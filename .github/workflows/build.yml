@@ -1,5 +1,8 @@
-name: Throne build matrix
+name: Desktop and Android build matrix
 on:
+  push:
+    branches: [dev]
+    paths: ['.github/workflows/build.yml']
   workflow_dispatch:
     inputs:
       publish:
@@ -47,7 +50,7 @@ jobs:
           echo "Version $version"
           echo "version=$version" >>"$GITHUB_OUTPUT"
       - name: Checking the changelog
-        if: inputs.publish != 'none'
+        if: inputs.publish == 'prerelease' || inputs.publish == 'release'
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -101,7 +104,7 @@ jobs:
         uses: actions/cache@v6.1.0
         with:
           path: artifacts.tgz
-          key: CommonCache-${{ matrix.cross_os }}-${{ matrix.cross_arch }}-${{ hashFiles('script/build_go.sh', 'script/go_core.sh', 'core/**') }}-${{ env.GO_VERSION }}${{ matrix.go_fork && format('-fork{0}', env.GO_LEGACY_REV) || '' }}-${{ env.CRONET_GO_REF }}
+          key: CommonCache-${{ github.repository }}-${{ matrix.cross_os }}-${{ matrix.cross_arch }}-${{ hashFiles('script/build_go.sh', 'script/go_core.sh', 'core/**') }}-${{ env.GO_VERSION }}${{ matrix.go_fork && format('-fork{0}', env.GO_LEGACY_REV) || '' }}-${{ env.CRONET_GO_REF }}
       - name: Install Golang
         if: steps.cache-common.outputs.cache-hit != 'true'
         uses: actions/setup-go@v7.0.0
@@ -162,6 +165,7 @@ jobs:
         if: steps.cache-common.outputs.cache-hit != 'true'
         shell: bash
         run: |
+          if [[ "$GITHUB_REPOSITORY" != throneproj/Throne ]]; then export NO_UPDATER=1; fi
           GOOS=${{ matrix.cross_os }} GOARCH=${{ matrix.cross_arch }} ./script/build_go.sh
       - name: Tar files
         if: steps.cache-common.outputs.cache-hit != 'true'
@@ -495,6 +499,7 @@ jobs:
       - *upload-deployment
   pack:
     name: Pack ${{ matrix.target }}
+    if: always() && !cancelled() && needs.changelog.result == 'success'
     runs-on: ${{ matrix.runner }}
     needs:
       - changelog
@@ -634,7 +639,7 @@ jobs:
     needs:
       - changelog
       - pack
-    if: inputs.publish != 'none'
+    if: inputs.publish == 'prerelease' || inputs.publish == 'release'
     permissions:
       contents: read
       packages: write
@@ -833,11 +838,12 @@ jobs:
           path: deployment
           compression-level: 0
       - name: Installing ghr
+        if: inputs.publish == 'prerelease' || inputs.publish == 'release'
         run: |
           curl -fLo - https://github.com/tcnksm/ghr/releases/download/v0.18.5/ghr_v0.18.5_linux_amd64.tar.gz | tar xzv
           mv ghr*linux_amd64/ghr .
       - name: Generating release notes
-        if: inputs.publish != 'none'
+        if: inputs.publish == 'prerelease' || inputs.publish == 'release'
         env:
           REPO: ${{ github.repository }}
         run: |
@@ -861,7 +867,7 @@ jobs:
     needs:
       - changelog
       - publish
-    if: inputs.publish == 'release'
+    if: github.repository == 'throneproj/Throne' && inputs.publish == 'release'
     permissions:
       contents: read
     steps:
@@ -892,7 +898,7 @@ jobs:
     needs:
       - changelog
       - publish
-    if: inputs.publish == 'release'
+    if: github.repository == 'throneproj/Throne' && inputs.publish == 'release'
     permissions:
       contents: read
     steps:
@@ -950,7 +956,7 @@ jobs:
     needs:
       - changelog
       - publish
-    if: inputs.publish == 'release'
+    if: github.repository == 'throneproj/Throne' && inputs.publish == 'release'
     permissions:
       contents: read
       pages: write
