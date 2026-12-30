@@ -104,7 +104,7 @@ if "$ctl" sub update "$feed_group" > "$work/failed-update.log" 2>&1; then
 fi
 after=$("$ctl" -json groups | jq -cer --argjson id "$feed_group" '.groups[] | select(.id == $id)')
 [[ "$before" == "$after" ]]
-"$ctl" logs 100 > "$work/user-log.txt"
+"$ctl" logs -n 100 > "$work/user-log.txt"
 grep -q 'HTTP 503' "$work/user-log.txt"
 if grep -q 'secret-error-body-marker' "$work/user-log.txt"; then
     echo "A provider error body was written to the subscription log." >&2

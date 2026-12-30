@@ -66,14 +66,14 @@ jobs:
       - name: Exercise protocol imports and capture the isolated desktop
         run: dbus-run-session -- xvfb-run -a -s '-screen 0 1280x800x24' script/ci-desktop-smoke.sh build/Throne build/thronectl build/screenshots
 
+      - name: Archive the Linux build
+        run: |
+          tar -czf build/my-throne-linux-amd64.tar.gz -C build Throne ThroneCore libcronet.so thronectl
+
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: my-throne-linux-amd64
-          path: |
-            build/Throne
-            build/ThroneCore
-            build/libcronet.so
-            build/thronectl
+          path: build/my-throne-linux-amd64.tar.gz
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v7.0.2
