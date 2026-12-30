@@ -188,16 +188,16 @@ static const QMap<QString, ThemeColors> &customThemes() {
         };
 
         m["blacksoft"] = {
-            .window = "#444444", .windowText = "#DCDCDC",
-            .base = "#444444", .alternateBase = "#525252",
-            .text = "#DCDCDC",
-            .button = "#484848", .buttonText = "#DCDCDC",
+            .window = "#000000", .windowText = "#F0F0F0",
+            .base = "#000000", .alternateBase = "#141414",
+            .text = "#F0F0F0",
+            .button = "#101010", .buttonText = "#F0F0F0",
             .brightText = "#FFFFFF",
-            .highlight = "#646464", .highlightedText = "#FFFFFF",
-            .link = "#5AB0FF",
-            .tooltipBase = "#484848", .tooltipText = "#DCDCDC",
+            .highlight = "#303030", .highlightedText = "#FFFFFF",
+            .link = "#E8E8E8",
+            .tooltipBase = "#101010", .tooltipText = "#F0F0F0",
             .placeholder = "#9A9A9A", .disabledText = "#808080",
-            .runningRow = "#4B647C",
+            .runningRow = "#232323",
         };
 
         // Mirrors the bundled darkstyle.qss.
@@ -256,6 +256,7 @@ QColor ContrastSeparated(const QColor &color, const QColor &surface, double rati
 }
 
 QColor MutedTint(int hue, const QColor &surface) {
+    if (surface == QColor(Qt::black)) return QColor("#E8E8E8");
     const QColor muted = QColor::fromHslF(static_cast<float>(qMax(0, hue) % 360) / 360.0f, 0.38f, surface.lightnessF() < 0.5f ? 0.68f : 0.42f);
     return separate(muted, surface, 3.0);
 }
@@ -305,6 +306,19 @@ static ThemeTokens resolveTokens(const QPalette &pal) {
                                        QColor(0xE0, 0x69, 0x9A), QColor(0x5B, 0x4B, 0xC4)};
     for (size_t i = 0; i < series.size(); ++i) t.chartSeries[i] = separate(series[i], t.surface, 3.0);
     t.chartContext = separate(QColor(0x7D, 0x87, 0x96), t.surface, 3.0);
+    if (t.surface == QColor(Qt::black)) {
+        const auto gray = [](const QColor &color) {
+            const int value = qGray(color.rgb());
+            return QColor(value, value, value);
+        };
+        t.tag = gray(t.tag);
+        t.danger = gray(t.danger);
+        t.warning = gray(t.warning);
+        t.success = gray(t.success);
+        t.info = gray(t.info);
+        for (auto &color : t.chartSeries) color = gray(color);
+        t.chartContext = gray(t.chartContext);
+    }
     t.pinnedRow = t.success;
     t.pinnedRow.setAlphaF(0.14f);
     return t;

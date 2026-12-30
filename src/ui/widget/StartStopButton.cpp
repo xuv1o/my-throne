@@ -3,6 +3,7 @@
 #include <QConicalGradient>
 #include <QContextMenuEvent>
 #include <QEvent>
+#include <QGuiApplication>
 #include <QLinearGradient>
 #include <QPainter>
 #include <QPainterPath>
@@ -186,6 +187,14 @@ void StartStopButton::changeEvent(QEvent *e) {
 }
 
 QColor StartStopButton::modeColor(Mode m) const {
+    if (QGuiApplication::palette().color(QPalette::Window) == QColor(Qt::black)) {
+        switch (m) {
+            case Mode::Core: return QColor("#b8b8b8");
+            case Mode::SystemProxy: return QColor("#dadada");
+            case Mode::Tun: return QColor("#ffffff");
+            default: return idleRingColor();
+        }
+    }
     switch (m) {
         case Mode::Core: return {0x2E, 0xA0, 0x51};          // green
         case Mode::SystemProxy: return {0x37, 0x9B, 0xFF};   // blue
@@ -202,6 +211,7 @@ QColor StartStopButton::idleRingColor() const {
 }
 
 QColor StartStopButton::glyphColor() const {
+    if (QGuiApplication::palette().color(QPalette::Window) == QColor(Qt::black)) return palette().color(QPalette::WindowText);
     if (m_state != State::Idle && m_state != State::Disabled) return {0x99, 0x46, 0x46}; // dim, slightly darker red
     return Qt::darkGreen;
 }
@@ -209,7 +219,8 @@ QColor StartStopButton::glyphColor() const {
 QColor StartStopButton::targetRingColor() const {
     switch (m_state) {
         case State::Connecting:
-        case State::Disconnecting: return {0xFF, 0xB3, 0x2C}; // amber "working"
+        case State::Disconnecting:
+            return QGuiApplication::palette().color(QPalette::Window) == QColor(Qt::black) ? QColor("#b8b8b8") : QColor("#ffb32c");
         case State::Running: return modeColor(m_mode);
         default: return idleRingColor();
     }
@@ -385,6 +396,7 @@ QRectF StartStopButton::lockBox(const QRectF &area) const {
 }
 
 QColor StartStopButton::lockColor() const {
+    if (QGuiApplication::palette().color(QPalette::Window) == QColor(Qt::black)) return palette().color(QPalette::WindowText);
     const bool dark = palette().color(QPalette::Window).lightness() < 128;
     switch (m_lock) {
         case Lock::Pending: {

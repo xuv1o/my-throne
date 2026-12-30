@@ -95,3 +95,4 @@ If Throne is useful to you, you can support its development through [GitHub Spon
 - [quirc](https://github.com/dlbeer/quirc)
 - [srombauts/sqlitecpp](https://github.com/srombauts/sqlitecpp)
 - Service logos: [Simple Icons](https://github.com/simple-icons/simple-icons), [theSVG](https://github.com/glincker/thesvg) and [selfh.st/icons](https://github.com/selfhst/icons) (CC BY 4.0)
+- Monochrome toolbar and status icons: Vadivam by Praveen Juge, from [icons-d2](https://github.com/godwin159/icons-d2). [License](res/icon/ICONS-D2-LICENSE.md).
