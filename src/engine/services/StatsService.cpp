@@ -6,6 +6,7 @@
 
 #include "include/api/RPC.h"
 #include "include/configs/generate.h"
+#include "include/database/DatabaseManager.h"
 #include "include/engine/EngineTr.h"
 #include "include/engine/ThreadCheck.h"
 #include "include/global/Utils.hpp"

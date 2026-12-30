@@ -40,6 +40,7 @@ jobs:
       - name: Install the release Qt toolchain
         run: |
           curl -fL --retry 3 https://github.com/throneproj/buildqt/releases/download/Qt_6.12.1/Qt_6.12.1_linux_x86_64.tar.xz -o "$RUNNER_TEMP/qt.tar.xz"
+          echo "cfe224df896439a9645f7cbe1d2e0d993a4246f6215e547efd62d0e671a1b238  $RUNNER_TEMP/qt.tar.xz" | sha256sum -c
           tar -xJf "$RUNNER_TEMP/qt.tar.xz" -C "$RUNNER_TEMP"
           echo "CMAKE_PREFIX_PATH=$RUNNER_TEMP/Qt/lib/cmake" >> "$GITHUB_ENV"
           echo "LD_LIBRARY_PATH=$RUNNER_TEMP/Qt/lib" >> "$GITHUB_ENV"
@@ -48,8 +49,8 @@ jobs:
         run: |
           make gui JOBS=4 CMAKE_FLAGS='-G Ninja'
           make core
-          install -m 0755 build/core/ThroneCore build/ThroneCore
-          install -m 0644 build/core/libcronet.so build/libcronet.so
+          install -m 0755 build/native-core/ThroneCore build/ThroneCore
+          install -m 0644 build/native-core/libcronet.so build/libcronet.so
 
       - uses: actions/checkout@v7.0.1
         with:
