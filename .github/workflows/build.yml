@@ -90,7 +90,7 @@ jobs:
             go_fork: true
           - cross_os: darwin
             cross_arch: arm64
-            runner: macos-15
+            runner: macos-15-intel
             go_fork: true
       fail-fast: false
     runs-on: ${{ matrix.runner }}
@@ -214,6 +214,7 @@ jobs:
           path: dashboard
           if-no-files-found: error
   build-cpp:
+    if: always() && !cancelled() && needs.changelog.result == 'success' && needs.dashboard.result == 'success'
     permissions:
       contents: read
     needs:
@@ -253,7 +254,7 @@ jobs:
             dest_suffix: darwin-amd64
             common: darwin-amd64
             launcher: ccache
-          - platform: macos-15
+          - platform: macos-15-intel
             qt_version: "6.12.1_legacy"
             osx_target: "11.0"
             target: arm64
@@ -385,6 +386,7 @@ jobs:
   # their Qt in. gcc-toolset's libstdc++_nonshared links the C++ symbols newer than GCC 8 statically, so the zip and its
   # packages need no more than Debian 10, Ubuntu 20.04 and RHEL 8 ship.
   build-cpp-manylinux:
+    if: always() && !cancelled() && needs.changelog.result == 'success' && needs.dashboard.result == 'success'
     permissions:
       contents: read
     needs:
@@ -422,7 +424,7 @@ jobs:
       # multi-output rules.
       - name: Installing the build dependencies
         run: |
-          dnf install -y libX11-devel libxcb-devel wayland-devel mesa-libGL-devel libxkbcommon
+          dnf install -y libX11-devel libxcb-devel wayland-devel mesa-libGL-devel mesa-libEGL libxkbcommon
           pipx install ninja==1.13.2
       # EPEL's ccache 3.7 ignores the cache_dir the action sets, so take the action's pinned static ccache instead.
       - name: Setup compiler cache
