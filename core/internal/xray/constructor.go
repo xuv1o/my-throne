@@ -91,6 +91,12 @@ func RestartInstance(running *core.Instance, config string, prepare func(*core.I
 
 // Stops short of core.New on purpose: bulk validation runs concurrently while a live Xray instance is up.
 func CheckXrayConfig(config string) error {
-	_, err := buildConfig(config)
+	conf, err := serial.DecodeJSONConfig(bytes.NewReader([]byte(config)))
+	if err != nil {
+		return err
+	}
+	// Building a config normally applies Env to the process. A check must not change the live core.
+	conf.Env = nil
+	_, err = conf.Build()
 	return err
 }
