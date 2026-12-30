@@ -2,6 +2,8 @@
 
 #include <QActionGroup>
 #include <QCoreApplication>
+#include <QFile>
+#include <QJsonDocument>
 #include <QItemSelectionModel>
 #include <QMenu>
 #include <QMouseEvent>
@@ -19,6 +21,7 @@
 #include "include/engine/services/GroupService.h"
 #include "include/engine/services/ImportService.h"
 #include "include/engine/services/ProfileService.h"
+#include "include/engine/services/RouteService.h"
 #include "include/engine/services/SettingsService.h"
 #include "include/engine/services/WarpService.h"
 #include "include/global/RunningProfiles.hpp"
@@ -193,6 +196,29 @@ void MainWindow::setupRoutingMenu() {
         if (result.restartNeeded) connection()->applyPendingRestart();
     });
 
+    auto *addRussiaDirect = new QAction(tr("Add Russia Direct preset"), menu);
+    connect(addRussiaDirect, &QAction::triggered, this, [this] {
+        QFile file(QStringLiteral(":/routes/russia-direct.json"));
+        if (!file.open(QIODevice::ReadOnly)) {
+            MessageBoxWarning(tr("Routing"), tr("Could not read the Russia Direct preset."));
+            return;
+        }
+        const auto preset = QJsonDocument::fromJson(file.readAll()).object();
+        const auto name = preset.value(QStringLiteral("name")).toString();
+        for (const auto &profile : Configs::dataManager->routesRepo->GetAllRouteProfiles()) {
+            if (profile->name == name) {
+                MessageBoxWarning(tr("Routing"), tr("A routing profile named %1 already exists.").arg(name));
+                return;
+            }
+        }
+        int routeId = -1;
+        if (const auto error = Engine::RouteService::Create(preset, &routeId, nullptr)) {
+            MessageBoxWarning(tr("Routing"), SaveRefusalText(*error));
+            return;
+        }
+        connection()->chooseRoute(routeId);
+    });
+
     auto *downloadMenu = new QMenu(tr("Download routing profile"), menu);
     const QList<QPair<QString, QString>> routeCountries{{"China", tr("China")}, {"Iran", tr("Iran")}, {"Russia", tr("Russia")}};
     for (const auto &entry : routeCountries) {
@@ -247,6 +273,7 @@ void MainWindow::setupRoutingMenu() {
 
     menu->addAction(ui->menu_routing_settings);
     menu->addAction(ui->menu_edit_route);
+    menu->addAction(addRussiaDirect);
     menu->addMenu(downloadMenu);
     menu->addAction(ui->actionWarp);
     menu->addAction(ui->actionAdblock);

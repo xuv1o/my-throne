@@ -1,0 +1,69 @@
+{
+  "name": "Russia Direct",
+  "kind": "rules",
+  "default_outbound": -1,
+  "rules": [
+    {
+      "name": "Local network",
+      "attributes": {
+        "action": "route",
+        "outbound": -2,
+        "domain_suffix": ["lan", "local", "localdomain", "localhost", "home.arpa"],
+        "ip_is_private": true
+      }
+    },
+    {
+      "name": "Russian services and banking",
+      "attributes": {
+        "action": "route",
+        "outbound": -2,
+        "rule_set": ["geosite-vk", "geosite-mailru-group", "geosite-yandex", "geosite-category-bank-ru", "geosite-ru-available-only-inside"],
+        "domain_suffix": [
+          "alfa.me",
+          "cdn-vk.net",
+          "gpb.ru",
+          "mail.ru",
+          "max.ru",
+          "mycdn.me",
+          "ok.ru",
+          "online.sberbank.ru",
+          "sberbank.com",
+          "sber.ru",
+          "tbank-online.com",
+          "tbank.ru",
+          "tinkoff.ru",
+          "userapi.com",
+          "vk-cdn.me",
+          "vk.cc",
+          "vk.com",
+          "vk.ru",
+          "vk.video",
+          "vkuseraudio.com",
+          "vkuservideo.net",
+          "vtb.ru",
+          "yandex.com",
+          "yandex.ru",
+          "yandexcloud.net",
+          "yastatic.net"
+        ]
+      }
+    },
+    {
+      "name": "Sites blocked in Russia",
+      "attributes": {
+        "action": "route",
+        "outbound": -1,
+        "rule_set": ["geosite-ru-blocked"]
+      }
+    },
+    {
+      "name": "Other Russian sites",
+      "attributes": {
+        "action": "route",
+        "outbound": -2,
+        "rule_set": ["geosite-ru", "geosite-category-ru"],
+        "domain_suffix": ["ru", "su", "xn--p1ai", "moscow", "xn--80adxhks"]
+      }
+    }
+  ]
+}

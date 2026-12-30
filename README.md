@@ -9,13 +9,14 @@ My Throne is an unofficial fork of [Throne](https://github.com/throneproj/Throne
 - English interface by default, a black and white theme, and monochrome icons from [icons-d2](https://github.com/godwin159/icons-d2).
 - Broader subscription import compatibility for SOCKS5h links and Clash entries for SOCKS4, SOCKS4a, and AmneziaWG. Explicit AmneziaWG entries require an `amnezia-wg-option` mapping.
 - Subscription logs show download time, HTTP status, and profile change counts. They omit provider error response bodies.
+- A Russia Direct profile for split routing.
 - A traffic refresh interval of 500–3,000 ms in **Basic Settings → Statistics**. The default is 1,000 ms.
 
 The fork retains upstream support for WireGuard, AmneziaWG, HTTP(S), SOCKS, Shadowsocks, VLESS, VMess, Trojan, Hysteria2, TUIC, and other protocols. See the [upstream documentation](https://throneproj.github.io/) for protocol and routing details.
 
 ## Build and run on Linux
 
-[Linux CI](https://github.com/xuv1o/my-throne/actions/workflows/linux-ci.yml) builds the Linux x86-64 GUI and core. Successful build artifacts are attached to the workflow run. The archive requires the matching Qt 6.12 runtime libraries on the target system. Upstream releases and upstream package repositories distribute Throne.
+[Linux CI](https://github.com/xuv1o/my-throne/actions/workflows/linux-ci.yml) builds the Linux x86-64 GUI and core. Successful build artifacts are attached to the workflow run. The archive includes the Qt runtime and routing rule sets. Extract it and run `My-Throne/Throne`. Upstream releases and upstream package repositories distribute Throne.
 
 For a local source build, install the [upstream Linux build dependencies](https://throneproj.github.io/get_started/installation/#build-from-source), then run these commands from the checkout.
 
@@ -25,6 +26,12 @@ install -m 755 build/native-core/ThroneCore build/ThroneCore
 install -m 644 build/native-core/libcronet.so build/libcronet.so
 script/run-local.sh
 ```
+
+## Russia Direct
+
+Choose **Routing → Add Russia Direct preset** to create and activate this profile. VK, Mail.ru, Yandex, Russian banks, and resources restricted to Russian connections use the direct outbound. The Russian blocklist then takes priority over the general Russian-domain rule. Other traffic uses the proxy. The rules match domains and avoid broad Russian IP ranges, which can include unrelated services on shared hosting.
+
+The explicit service domains supplement the maintained [VK](https://github.com/v2fly/domain-list-community/blob/master/data/vk), [Mail.ru Group](https://github.com/v2fly/domain-list-community/blob/master/data/mailru-group), [Yandex](https://github.com/v2fly/domain-list-community/blob/master/data/yandex), and [Russian bank](https://github.com/v2fly/domain-list-community/blob/master/data/category-bank-ru) lists. MetaCubeX publishes the compiled rule sets, and RunetFreedom publishes the [Russian blocklist](https://github.com/runetfreedom/russia-v2ray-rules-dat). The direct outbound uses your ordinary network connection.
 
 ## Bring your own settings
 

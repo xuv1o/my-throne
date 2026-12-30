@@ -9,6 +9,7 @@ NAMES=(
     geoip-cn geosite-cn geosite-geolocation-cn geosite-category-anticensorship geosite-gfw geosite-greatfire
     geoip-ir geosite-ir
     geoip-ru geosite-ru geosite-category-ru geosite-ru-available-only-inside geoip-ru-blocked geosite-ru-blocked
+    geosite-vk geosite-mailru-group geosite-yandex geosite-category-bank-ru
 )
 
 # The presets themselves: what "Download routing profile" adds when it cannot download them.
