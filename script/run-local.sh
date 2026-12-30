@@ -7,4 +7,4 @@ if [[ ! -x "$binary" ]]; then
     echo "Build Throne before starting the local checkout." >&2
     exit 1
 fi
-exec "$binary" --data-dir "$root/.local-throne" "$@"
+exec "$binary" -appdata "$root/.local-throne" "$@"

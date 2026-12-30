@@ -11,7 +11,7 @@ mkdir -p "$DEST/usr/lib" "$DEST/usr/plugins/platforms"
 cp "$GITHUB_WORKSPACE/build/Throne" "$DEST"
 
 #### copy Throne.png ####
-cp "$GITHUB_WORKSPACE/res/public/Throne.png" "$DEST"
+cp "$GITHUB_WORKSPACE/res/public/Throne-app.png" "$DEST/Throne.png"
 
 source "$(dirname "$0")/extract_core_artifact.sh"
 bash "$(dirname "$0")/fetch_rulesets.sh" "$DEST/rule-sets" "$GITHUB_WORKSPACE/build/srslist.h"

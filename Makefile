@@ -55,7 +55,7 @@ install:
 	[ ! -d "$(BUILD)/rule-sets" ] || install -Dm644 -t "$(DESTDIR)$(LIBDIR)/rule-sets" "$(BUILD)"/rule-sets/*
 	install -d "$(DESTDIR)$(PREFIX)/bin" "$(DESTDIR)$(PREFIX)/share/applications"
 	ln -sf "$(LIBDIR)/Throne" "$(DESTDIR)$(PREFIX)/bin/throne"
-	install -Dm644 res/public/Throne.png "$(DESTDIR)$(PREFIX)/share/icons/hicolor/512x512/apps/throne.png"
+	install -Dm644 res/public/Throne-app.png "$(DESTDIR)$(PREFIX)/share/icons/hicolor/512x512/apps/throne.png"
 	printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Throne' \
 		'Comment=Qt based cross-platform GUI proxy configuration manager (backend: sing-box)' \
 		'Exec=$(LIBDIR)/Throne' 'Icon=throne' 'Terminal=false' 'Categories=Network;' 'StartupWMClass=Throne' \
