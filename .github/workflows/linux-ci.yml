@@ -29,12 +29,18 @@ jobs:
           go-version: '1.27.5'
           cache-dependency-path: core/go.sum
 
+      - uses: actions/cache/restore@v6.1.0
+        with:
+          path: ~/.cache/ccache
+          key: linux-qt-6.12.1-ccache-${{ github.sha }}
+          restore-keys: linux-qt-6.12.1-ccache-
+
       - name: Install build and desktop test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build protobuf-compiler libx11-dev libx11-xcb-dev libxcb1-dev \
-            libxkbcommon-dev libxkbcommon-x11-0 libgl-dev libwayland-dev libxcb-cursor0 libxcb-xinerama0 \
-            libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xinput0 libxcb-xfixes0 \
+          sudo apt-get install -y cmake ninja-build ccache protobuf-compiler libx11-dev libx11-xcb-dev libxcb1-dev \
+            libxkbcommon-dev libxkbcommon-x11-0 libgl-dev libegl-dev libgl1-mesa-dri libwayland-dev libxcb-cursor0 libxcb-xinerama0 \
+            libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xinput0 libxcb-xfixes0 libxcb-util1 \
             xvfb xauth xdotool openbox imagemagick jq dbus-x11
 
       - name: Install the release Qt toolchain
@@ -44,13 +50,22 @@ jobs:
           tar -xJf "$RUNNER_TEMP/qt.tar.xz" -C "$RUNNER_TEMP"
           echo "CMAKE_PREFIX_PATH=$RUNNER_TEMP/Qt/lib/cmake" >> "$GITHUB_ENV"
           echo "LD_LIBRARY_PATH=$RUNNER_TEMP/Qt/lib" >> "$GITHUB_ENV"
+          LD_LIBRARY_PATH="$RUNNER_TEMP/Qt/lib" ldd "$RUNNER_TEMP/Qt/plugins/platforms/libqxcb.so" |
+            awk '/not found/ {print; failed=1} END {exit failed}'
 
       - name: Build the GUI and native core
         run: |
-          make gui JOBS=4 CMAKE_FLAGS='-G Ninja'
+          ccache --max-size=500M
+          make gui JOBS=4 CMAKE_FLAGS='-G Ninja -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache'
           make core
           install -m 0755 build/native-core/ThroneCore build/ThroneCore
           install -m 0644 build/native-core/libcronet.so build/libcronet.so
+
+      - uses: actions/cache/save@v6.1.0
+        if: always() && !cancelled()
+        with:
+          path: ~/.cache/ccache
+          key: linux-qt-6.12.1-ccache-${{ github.sha }}
 
       - uses: actions/checkout@v7.0.1
         with:
