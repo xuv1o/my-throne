@@ -34,7 +34,7 @@ namespace Configs::Protocols {
         // nullptr marks a free slot: GCC before 13 cannot read value-initialized std::string_view slots at compile time.
         std::array<const char *, 8> importSchemes{};
         std::array<const char *, 2> importSingBox{};
-        std::array<const char *, 2> importClash{};
+        std::array<const char *, 3> importClash{};
         // QT_TRANSLATE_NOOP in the Validation context.
         const char *foreignRefusal = nullptr;
         // 1-based slot in the subscription "Remove types" menu; 0 when not listed.

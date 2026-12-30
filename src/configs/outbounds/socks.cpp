@@ -46,7 +46,7 @@ namespace Configs {
         } else
         {
             if (url.scheme() == "socks4" || url.scheme() == "socks4a") version = 4;
-            if (url.scheme() == "socks5") version = 5;
+            if (url.scheme() == "socks5" || url.scheme() == "socks5h") version = 5;
             socks4a = url.scheme() == "socks4a";
         }
         
@@ -88,7 +88,10 @@ namespace Configs {
 
     bool socks::ParseFromClash(const clash::Proxies& object)
     {
-        if (object.type != "socks5") return false;
+        if (object.type == "socks5") parseSocksVersion(QStringLiteral("5"), version, socks4a);
+        else if (object.type == "socks4") parseSocksVersion(QStringLiteral("4"), version, socks4a);
+        else if (object.type == "socks4a") parseSocksVersion(QStringLiteral("4a"), version, socks4a);
+        else return false;
         outbound::ParseFromClash(object);
         username = QString::fromStdString(object.username);
         password = QString::fromStdString(object.password);

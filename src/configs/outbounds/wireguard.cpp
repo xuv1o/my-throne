@@ -782,7 +782,12 @@ namespace Configs {
     }
 
     bool wireguard::ParseFromClash(const clash::Proxies& object) {
-        if (object.type != "wireguard") return false;
+        if (object.type != "wireguard" && object.type != "awg" && object.type != "amneziawg") return false;
+        if (object.type != "wireguard" && !object.amnezia_wg_option) {
+            ParseDiag::Error("amnezia-wg-option", QCoreApplication::translate(
+                "Validation", "An AmneziaWG proxy needs an amnezia-wg-option block."));
+            return false;
+        }
         outbound::ParseFromClash(object);
         private_key = QString::fromStdString(object.private_key).trimmed();
 
