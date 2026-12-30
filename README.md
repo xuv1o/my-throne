@@ -1,108 +1,41 @@
-<div align="center">
+# My Throne
 
-<img src="res/public/Throne.png" width="128" alt="Throne logo">
+My Throne is an unofficial fork of [Throne](https://github.com/throneproj/Throne), a desktop proxy client built with Qt, sing-box, and Xray. The upstream Throne project does not maintain or endorse this fork.
 
-# Throne
+> **Use at your own risk.** This fork is provided as is, without a warranty or a support commitment. Keep a backup of your configuration before importing it or upgrading. Review changes that affect routing, TUN privileges, or subscription handling before relying on them.
 
-**Cross-platform Qt desktop proxy client, powered by [sing-box](https://github.com/SagerNet/sing-box)**
+## What this fork changes
 
-[![Release](https://img.shields.io/github/v/release/throneproj/Throne?style=flat-square&label=release&color=2F80ED)](https://github.com/throneproj/Throne/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/throneproj/Throne/total?style=flat-square&logo=github&label=downloads)](https://github.com/throneproj/Throne/releases)
-[![Stars](https://img.shields.io/github/stars/throneproj/Throne?style=flat-square&logo=github&label=stars)](https://github.com/throneproj/Throne/stargazers)
-[![License](https://img.shields.io/github/license/throneproj/Throne?style=flat-square&color=6E7781)](LICENSE)
-[![Telegram](https://img.shields.io/badge/Telegram-@ThroneProj-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/ThroneProj)
-[![Sponsor](https://img.shields.io/badge/Sponsor-Throne-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white)](#supporting-throne)
+- English interface by default, a black and white theme, and monochrome icons from [icons-d2](https://github.com/godwin159/icons-d2).
+- Broader subscription import compatibility for SOCKS5h links and Clash entries for SOCKS4, SOCKS4a, and AmneziaWG. Explicit AmneziaWG entries require an `amnezia-wg-option` mapping.
+- Subscription logs show download time, HTTP status, and profile change counts. They omit provider error response bodies.
+- A traffic refresh interval of 500–3,000 ms in **Basic Settings → Statistics**. The default is 1,000 ms.
 
-</div>
+The fork retains upstream support for WireGuard, AmneziaWG, HTTP(S), SOCKS, Shadowsocks, VLESS, VMess, Trojan, Hysteria2, TUIC, and other protocols. See the [upstream documentation](https://throneproj.github.io/) for protocol and routing details.
 
-Throne manages proxy profiles and subscriptions, routes traffic with rule-based routing profiles, and works either as a system proxy or in Tun mode. It also runs headless, as a service or in a container, controlled with [thronectl](https://github.com/throneproj/Throne-api): see [Headless Throne](https://throneproj.github.io/headless/).
+## Build and run on Linux
 
-<p align="center">
-  <img width="1002" height="788" alt="image" src="https://github.com/user-attachments/assets/60205ed1-94d4-421d-a4f7-c1abe4b03d91" />
-</p>
+[Linux CI](https://github.com/xuv1o/my-throne/actions/workflows/linux-ci.yml) builds the Linux x86-64 GUI and core. Successful build artifacts are attached to the workflow run. The archive requires the matching Qt 6.12 runtime libraries on the target system. Upstream releases and upstream package repositories distribute Throne.
 
-## My Throne
+For a local source build, install the [upstream Linux build dependencies](https://throneproj.github.io/get_started/installation/#build-from-source), then run these commands from the checkout.
 
-My Throne opens in English with a black and white theme. The Statistics section in Basic Settings controls the traffic refresh interval. It defaults to 1,000 ms and can be set between 500 and 3,000 ms. Longer intervals reduce requests to the core and redraws of the traffic display.
-
-Throne already supports WireGuard, AmneziaWG, Shadowsocks, VLESS, VMess, Trojan, Hysteria2, TUIC, and HTTP and SOCKS proxies. This fork also accepts SOCKS5h links and SOCKS4, SOCKS4a, and explicit AmneziaWG entries in Clash subscriptions. An AmneziaWG entry with an explicit type requires an `amnezia-wg-option` mapping.
-
-To make a private local copy of the settings and profiles from an existing Linux installation, run `python3 script/import-local-settings.py`. The copy lives in the ignored `.local-throne/` directory and can contain credentials. An existing copy is never overwritten. Use `script/run-local.sh` after building the GUI and placing the matching `ThroneCore` next to it in `build/`.
-
-[Linux CI](https://github.com/xuv1o/my-throne/actions/workflows/linux-ci.yml) builds the GUI and core, checks protocol imports and failed subscription refreshes, and captures screenshots with synthetic profiles on a GitHub-hosted runner.
-
-## Installation
-
-Portable ZIPs and installers for every platform are on [GitHub Releases](https://github.com/throneproj/Throne/releases). The [installation guide](https://throneproj.github.io/get_started/installation/) covers the rest, including the Linux install script, the APT and RPM repositories, the AUR, the other package managers and building from source.
-
-### macOS
-Apple platforms have a very strict security policy and since Throne does not have a signed certificate, you will have to remove the quarantine using `xattr -d com.apple.quarantine /path/to/throne.app`. Move `Throne.app` to `/Applications` before the first launch — the built-in privilege escalation opens `Terminal` to make the core setuid-root, and that step can fail while the app is still inside `~/Downloads`.
-
-The Homebrew cask (macOS 11 or newer, Apple Silicon and Intel) does both for you; update with `brew upgrade --cask throne`.
 ```bash
-brew install --cask throneproj/tap/throne
+make gui core
+install -m 755 build/native-core/ThroneCore build/ThroneCore
+install -m 644 build/native-core/libcronet.so build/libcronet.so
+script/run-local.sh
 ```
 
-## Supported protocols
+## Bring your own settings
 
-- SOCKS
-- HTTP(S)
-- Shadowsocks
-- Trojan
-- VMess
-- VLESS
-- TUIC
-- Hysteria
-- Hysteria2
-- AnyTLS
-- Mieru
-- Snell
-- Sudoku (v2)
-- NaïveProxy
-- TrustTunnel
-- ShadowTLS
-- WireGuard
-- AmneziaWG
-- MASQUE (Cloudflare WARP)
-- MASQUE IP (RFC 9484 CONNECT-IP, e.g. 3x-ui)
-- SSH
-- DNSTT / VayDNS
-- MasterDNS
-- Xray VLESS (XHTTP/XDRIVE)
-- OpenVPN/OpenConnect
-- IKEv2
-- SSTP
-- NetBird
-- Custom Outbound (Both sing-box and Xray)
-- Custom Config (Both sing-box and Xray)
-- Chaining outbounds
-- Extra Core
+Run `python3 script/import-local-settings.py` before the first local launch to copy settings, profiles, routing rules, and custom icons from an existing Linux Throne installation. An optional path argument selects a different source data directory.
 
-## Subscription Formats
+The copy lives under the ignored `.local-throne/` directory and can contain credentials. The import refuses to overwrite an existing copy. Keep that directory private.
 
-Various formats are supported, including share links, various JSON representation of sing-box configs, and v2rayN link format as well as limited support for Shadowsocks and Clash formats.
+GitHub Actions runs desktop checks and captures screenshots on a GitHub-hosted VM using synthetic profiles and a temporary data directory.
 
-Deep links are also supported, read the [documentation](https://throneproj.github.io/advanced/deeplinks/) for more information.
+## License and credits
 
-## Supporting Throne
+My Throne is distributed under the [GNU GPL v3](LICENSE). Thanks to the [Throne contributors](https://github.com/throneproj/Throne/graphs/contributors) and the projects it builds on, including [sing-box](https://github.com/SagerNet/sing-box), [Xray-core](https://github.com/XTLS/Xray-core), [Qt](https://www.qt.io/), [Qv2ray](https://github.com/Qv2ray/Qv2ray), [simple-protobuf](https://github.com/tonda-kriz/simple-protobuf), [fkYAML](https://github.com/fktn-k/fkYAML), [quirc](https://github.com/dlbeer/quirc), and [SQLiteCpp](https://github.com/SRombauts/SQLiteCpp).
 
-If Throne is useful to you, you can support its development through [GitHub Sponsors](https://github.com/sponsors/Mahdi-zarei) or with a crypto donation to one of these addresses:
-
-| Coin | Network | Address |
-|:--|:--|:--|
-| **USDT** · **TRX** | TRON (TRC20) | `THR2gbWMaTZh8ACk3VYAAyNRVffvdTRikj` |
-| **USDT** · **USDC** | BNB Smart Chain (BEP20) · Ethereum (ERC20) | `0x7c2dF1867f5AaEE807a835fB3c55E4de4507888A` |
-| **XMR** | Monero | `4AYwwN8qMQCSUb3XfwzfrLNPMHfDme6U7CmNtQY4idCF8GtHHLG68VA3iZK867ypuKFr8J7CjXiJ96eFUA2T6aLVRUbgY3A` |
-
-## Credits
-
-- [SagerNet/sing-box](https://github.com/SagerNet/sing-box)
-- [XTLS/Xray-core](https://github.com/xtls/xray-core)
-- [Qv2ray](https://github.com/Qv2ray/Qv2ray)
-- [Qt](https://www.qt.io/)
-- [simple-protobuf](https://github.com/tonda-kriz/simple-protobuf)
-- [fkYAML](https://github.com/fktn-k/fkYAML)
-- [quirc](https://github.com/dlbeer/quirc)
-- [srombauts/sqlitecpp](https://github.com/srombauts/sqlitecpp)
-- Service logos: [Simple Icons](https://github.com/simple-icons/simple-icons), [theSVG](https://github.com/glincker/thesvg) and [selfh.st/icons](https://github.com/selfhst/icons) (CC BY 4.0)
-- Monochrome toolbar and status icons: Vadivam by Praveen Juge, from [icons-d2](https://github.com/godwin159/icons-d2). [License](res/icon/ICONS-D2-LICENSE.md).
+The monochrome icons are adapted from Vadivam by Praveen Juge, distributed through [icons-d2](https://github.com/godwin159/icons-d2). See the [icon licenses](res/icon/ICONS-D2-LICENSE.md). Service logos come from [Simple Icons](https://github.com/simple-icons/simple-icons), [theSVG](https://github.com/glincker/thesvg), and [selfh.st/icons](https://github.com/selfhst/icons).
