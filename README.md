@@ -33,7 +33,7 @@ Create a **Custom Xray Config** or **Custom Xray Outbound** profile to edit nati
 
 Under **Settings → Preset Settings → Xray**, configure routing domain strategy, access logging, DNS logging, and a native policy object for generated Xray profiles. Full Xray profiles keep their own configuration. The same generated defaults are available through the settings API as `xray_routing_strategy`, `xray_access_log`, `xray_dns_log`, and `xray_policy_json`.
 
-[Desktop and Android builds](https://github.com/xuv1o/my-throne/actions/workflows/build.yml) target Windows x86, x86-64 and ARM64, macOS Intel and Apple Silicon, and Linux x86-64 and ARM64. Android builds produce the core AAR. The Android app itself lives in a separate upstream repository.
+[Desktop builds](https://github.com/xuv1o/my-throne/actions/workflows/build.yml) target Windows x86, x86-64 and ARM64, macOS Intel and Apple Silicon, and Linux x86-64 and ARM64.
 
 ## Russia Direct
 
