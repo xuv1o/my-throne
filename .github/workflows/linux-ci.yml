@@ -1,0 +1,82 @@
+name: Linux build and desktop smoke test
+
+on:
+  push:
+    branches:
+      - dev
+      - 'feat/**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@v7.0.0
+        with:
+          go-version: '1.27.5'
+          cache-dependency-path: core/go.sum
+
+      - name: Install build and desktop test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build protobuf-compiler libx11-dev libx11-xcb-dev libxcb1-dev \
+            libxkbcommon-dev libxkbcommon-x11-0 libgl-dev libwayland-dev libxcb-cursor0 libxcb-xinerama0 \
+            libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xinput0 libxcb-xfixes0 \
+            xvfb xauth xdotool openbox imagemagick jq dbus-x11
+
+      - name: Install the release Qt toolchain
+        run: |
+          curl -fL --retry 3 https://github.com/throneproj/buildqt/releases/download/Qt_6.12.1/Qt_6.12.1_linux_x86_64.tar.xz -o "$RUNNER_TEMP/qt.tar.xz"
+          tar -xJf "$RUNNER_TEMP/qt.tar.xz" -C "$RUNNER_TEMP"
+          echo "CMAKE_PREFIX_PATH=$RUNNER_TEMP/Qt/lib/cmake" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/Qt/lib" >> "$GITHUB_ENV"
+
+      - name: Build the GUI and native core
+        run: |
+          make gui JOBS=4 CMAKE_FLAGS='-G Ninja'
+          make core
+          install -m 0755 build/core/ThroneCore build/ThroneCore
+          install -m 0644 build/core/libcronet.so build/libcronet.so
+
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: throneproj/Throne-api
+          ref: 6c9328d8a91945fc9c1c32d8432d2cda9487f1eb
+          path: build/throne-api
+          persist-credentials: false
+
+      - name: Build the smoke test client
+        working-directory: build/throne-api
+        run: go build -o ../thronectl ./cmd/thronectl
+
+      - name: Exercise protocol imports and capture the isolated desktop
+        run: dbus-run-session -- xvfb-run -a -s '-screen 0 1280x800x24' script/ci-desktop-smoke.sh build/Throne build/thronectl build/screenshots
+
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: my-throne-linux-amd64
+          path: |
+            build/Throne
+            build/ThroneCore
+            build/libcronet.so
+            build/thronectl
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: desktop-screenshots
+          path: build/screenshots/*.png
+          if-no-files-found: error
