@@ -1,14 +1,6 @@
 name: Bug report
 description: "Report Throne bug"
 body:
-  - type: checkboxes
-    attributes:
-      label: Checked with AI first
-      description: |-
-        Many problems come from the server, the network or the settings, and an AI assistant can often find the cause from your description and logs. Do that before you take a maintainer's time.
-      options:
-        - label: I asked an AI assistant (ChatGPT, Claude, Gemini, ...) about this problem, and it did not solve it.
-          required: true
   - type: input
     attributes:
       label: Version

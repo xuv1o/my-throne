@@ -1,14 +1,6 @@
 name: Feature Request
 description: "Make suggestions for new features of the software"
 body:
-  - type: checkboxes
-    attributes:
-      label: Checked with AI first
-      description: |-
-        Throne may already do this, or there may be another way to get it. Ask an AI assistant before you take a maintainer's time.
-      options:
-        - label: I asked an AI assistant (ChatGPT, Claude, Gemini, ...) whether Throne can already do this, and found no way to do it.
-          required: true
   - type: input
     attributes:
       label: Version

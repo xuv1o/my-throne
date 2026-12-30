@@ -1,14 +1,6 @@
 name: Routing Issue
 description: "Report routing issue"
 body:
-  - type: checkboxes
-    attributes:
-      label: Checked with AI first
-      description: |-
-        Many routing problems come from the order of the rules or from DNS, and an AI assistant can often find the cause from your routing profile and logs. Do that before you take a maintainer's time.
-      options:
-        - label: I asked an AI assistant (ChatGPT, Claude, Gemini, ...) about this problem, and it did not solve it.
-          required: true
   - type: input
     attributes:
       label: Version
