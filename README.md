@@ -21,6 +21,16 @@ Throne manages proxy profiles and subscriptions, routes traffic with rule-based 
   <img width="1002" height="788" alt="image" src="https://github.com/user-attachments/assets/60205ed1-94d4-421d-a4f7-c1abe4b03d91" />
 </p>
 
+## My Throne
+
+My Throne opens in English with a black and white theme. The Statistics section in Basic Settings controls the traffic refresh interval. It defaults to 1,000 ms and can be set between 500 and 3,000 ms. Longer intervals reduce requests to the core and redraws of the traffic display.
+
+Throne already supports WireGuard, AmneziaWG, Shadowsocks, VLESS, VMess, Trojan, Hysteria2, TUIC, and HTTP and SOCKS proxies. This fork also accepts SOCKS5h links and SOCKS4, SOCKS4a, and explicit AmneziaWG entries in Clash subscriptions. An AmneziaWG entry with an explicit type requires an `amnezia-wg-option` mapping.
+
+To make a private local copy of the settings and profiles from an existing Linux installation, run `python3 script/import-local-settings.py`. The copy lives in the ignored `.local-throne/` directory and can contain credentials. An existing copy is never overwritten. Use `script/run-local.sh` after building the GUI and placing the matching `ThroneCore` next to it in `build/`.
+
+[Linux CI](https://github.com/xuv1o/my-throne/actions/workflows/linux-ci.yml) builds the GUI and core, checks protocol imports and failed subscription refreshes, and captures screenshots with synthetic profiles on a GitHub-hosted runner.
+
 ## Installation
 
 Portable ZIPs and installers for every platform are on [GitHub Releases](https://github.com/throneproj/Throne/releases). The [installation guide](https://throneproj.github.io/get_started/installation/) covers the rest, including the Linux install script, the APT and RPM repositories, the AUR, the other package managers and building from source.

@@ -90,3 +90,4 @@ srslist.h
 .qtcreator
 # Local data can contain subscription URLs, VPN keys and proxy credentials.
 /.local-throne/
+/.local-throne-import-*/

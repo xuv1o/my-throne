@@ -3,10 +3,15 @@ set -euo pipefail
 
 binary=$(realpath "$1")
 ctl=$(realpath "$2")
-screenshots=$(realpath -m "$3")
+screenshots=${3:-}
 work=$(mktemp -d)
 app_pid=
+feed_pid=
 cleanup() {
+    if [[ -n "$feed_pid" ]]; then
+        kill "$feed_pid" 2>/dev/null || true
+        wait "$feed_pid" 2>/dev/null || true
+    fi
     if [[ -n "$app_pid" ]]; then
         kill "$app_pid" 2>/dev/null || true
         wait "$app_pid" 2>/dev/null || true
@@ -59,10 +64,58 @@ Path(sys.argv[1]).write_text(f"""proxies:
 PY
 "$ctl" -json import "$work/sample.yaml" | jq -e '.imported == 4 and .failed == 0'
 printf '%s\n' 'socks5h://192.0.2.20:1080#SOCKS5%20Proxy' | "$ctl" -json import - | jq -e '.imported == 1 and .failed == 0'
-"$ctl" shutdown >/dev/null
+python3 - "$work" > "$work/feed.log" 2>&1 <<'PYTHON' &
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+import sys
+
+work = Path(sys.argv[1])
+
+
+class Feed(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if (work / "fail-feed").exists():
+            status, body = 503, b"secret-error-body-marker"
+        else:
+            status, body = 200, b"socks5://192.0.2.21:1080#Subscription%20Proxy"
+        self.send_response(status)
+        self.send_header("Content-Type", "text/plain")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+
+with HTTPServer(("127.0.0.1", 0), Feed) as server:
+    (work / "feed-port").write_text(str(server.server_port))
+    server.serve_forever()
+PYTHON
+feed_pid=$!
+for ((i = 0; i < 40; i++)); do
+    if [[ -s "$work/feed-port" ]]; then break; fi
+    sleep 0.1
+done
+"$ctl" -json sub add "http://127.0.0.1:$(cat "$work/feed-port")/feed" --name "Demo Feed" --no-auto-update > /dev/null
+feed_group=$("$ctl" -json groups | jq -er '.groups[] | select(.name == "Demo Feed" and .profile_count == 1 and .updated_at > 0) | .id')
+before=$("$ctl" -json groups | jq -cer --argjson id "$feed_group" '.groups[] | select(.id == $id)')
+touch "$work/fail-feed"
+if "$ctl" sub update "$feed_group" > "$work/failed-update.log" 2>&1; then
+    echo "Expected the subscription update to fail." >&2
+    exit 1
+fi
+after=$("$ctl" -json groups | jq -cer --argjson id "$feed_group" '.groups[] | select(.id == $id)')
+[[ "$before" == "$after" ]]
+"$ctl" logs 100 > "$work/user-log.txt"
+grep -q 'HTTP 503' "$work/user-log.txt"
+if grep -q 'secret-error-body-marker' "$work/user-log.txt"; then
+    echo "A provider error body was written to the subscription log." >&2
+    exit 1
+fi
+"$ctl" shutdown --yes >/dev/null
 wait "$app_pid"
 app_pid=
 
+if [[ -z "$screenshots" ]]; then exit 0; fi
+screenshots=$(realpath -m "$screenshots")
 mkdir -p "$screenshots"
 openbox > "$work/window-manager.log" 2>&1 &
 "$binary" -appdata "$work/data" > "$work/desktop.log" 2>&1 &
@@ -77,3 +130,12 @@ xdotool windowactivate --sync "$window"
 xdotool windowsize "$window" 1160 720 windowmove "$window" 40 40
 sleep 1
 import -window "$window" "$screenshots/profiles.png"
+
+xdotool key ctrl+n
+for ((i = 0; i < 20; i++)); do
+    dialog=$(xdotool getactivewindow)
+    if [[ "$dialog" != "$window" ]] && [[ $(xdotool getwindowpid "$dialog") == "$app_pid" ]]; then break; fi
+    sleep 0.2
+done
+[[ "$dialog" != "$window" && $(xdotool getwindowpid "$dialog") == "$app_pid" ]]
+import -window "$dialog" "$screenshots/profile-editor.png"

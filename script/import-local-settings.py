@@ -20,7 +20,7 @@ def main():
     if not database.is_file():
         parser.exit(1, "The source does not contain config/throne.db.\n")
 
-    with tempfile.TemporaryDirectory(prefix="my-throne-", dir=target.parent) as temp:
+    with tempfile.TemporaryDirectory(prefix=".local-throne-import-", dir=target.parent) as temp:
         data = Path(temp) / "data"
         config = data / "config"
         config.mkdir(parents=True, mode=0o700)
