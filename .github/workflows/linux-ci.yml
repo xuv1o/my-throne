@@ -41,7 +41,7 @@ jobs:
           sudo apt-get install -y cmake ninja-build ccache protobuf-compiler libx11-dev libx11-xcb-dev libxcb1-dev \
             libxkbcommon-dev libxkbcommon-x11-0 libgl-dev libegl-dev libgl1-mesa-dri libwayland-dev libxcb-cursor0 libxcb-xinerama0 \
             libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xinput0 libxcb-xfixes0 libxcb-shape0 libxcb-util1 \
-            xvfb xauth xdotool openbox imagemagick jq dbus-x11
+            xvfb xauth xdotool x11-utils openbox imagemagick jq dbus-x11
 
       - name: Install the release Qt toolchain
         run: |
@@ -50,6 +50,7 @@ jobs:
           tar -xJf "$RUNNER_TEMP/qt.tar.xz" -C "$RUNNER_TEMP"
           echo "CMAKE_PREFIX_PATH=$RUNNER_TEMP/Qt/lib/cmake" >> "$GITHUB_ENV"
           echo "LD_LIBRARY_PATH=$RUNNER_TEMP/Qt/lib" >> "$GITHUB_ENV"
+          echo "QT_PLUGIN_PATH=$RUNNER_TEMP/Qt/plugins" >> "$GITHUB_ENV"
           LD_LIBRARY_PATH="$RUNNER_TEMP/Qt/lib" ldd "$RUNNER_TEMP/Qt/plugins/platforms/libqxcb.so" |
             awk '/not found/ {print; failed=1} END {exit failed}'
 
@@ -78,9 +79,6 @@ jobs:
         working-directory: build/throne-api
         run: go build -o ../thronectl ./cmd/thronectl
 
-      - name: Exercise protocol imports and capture the isolated desktop
-        run: dbus-run-session -- xvfb-run -a -s '-screen 0 1280x800x24' script/ci-desktop-smoke.sh build/Throne build/thronectl build/screenshots
-
       - name: Archive the Linux build
         run: |
           tar -czf build/my-throne-linux-amd64.tar.gz -C build Throne ThroneCore libcronet.so thronectl
@@ -90,6 +88,9 @@ jobs:
           name: my-throne-linux-amd64
           path: build/my-throne-linux-amd64.tar.gz
           if-no-files-found: error
+
+      - name: Exercise protocol imports and capture the isolated desktop
+        run: dbus-run-session -- xvfb-run -a -s '-screen 0 1280x800x24' script/ci-desktop-smoke.sh build/Throne build/thronectl build/screenshots
 
       - uses: actions/upload-artifact@v7.0.2
         with:

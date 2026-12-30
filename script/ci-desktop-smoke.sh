@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 binary=$(realpath "$1")
 ctl=$(realpath "$2")
@@ -7,6 +7,7 @@ screenshots=${3:-}
 work=$(mktemp -d)
 app_pid=
 feed_pid=
+wm_pid=
 cleanup() {
     if [[ -n "$feed_pid" ]]; then
         kill "$feed_pid" 2>/dev/null || true
@@ -16,7 +17,23 @@ cleanup() {
         kill "$app_pid" 2>/dev/null || true
         wait "$app_pid" 2>/dev/null || true
     fi
+    if [[ -n "$wm_pid" ]]; then
+        kill "$wm_pid" 2>/dev/null || true
+        wait "$wm_pid" 2>/dev/null || true
+    fi
 }
+
+report_failure() {
+    echo "Desktop smoke test failed at line $1." >&2
+    for log in "$work"/{headless,feed,window-manager,desktop}.log "$work/data/config/logs/"*.log; do
+        if [[ -f "$log" ]]; then
+            printf '\n--- %s ---\n' "${log##*/}" >&2
+            tail -30 "$log" >&2
+        fi
+    done
+    if [[ -n "$wm_pid" ]]; then xwininfo -root -tree >&2 || true; fi
+}
+trap 'report_failure "$LINENO"' ERR
 trap cleanup EXIT
 
 export XDG_CONFIG_HOME="$work/xdg-config"
@@ -118,15 +135,11 @@ if [[ -z "$screenshots" ]]; then exit 0; fi
 screenshots=$(realpath -m "$screenshots")
 mkdir -p "$screenshots"
 openbox > "$work/window-manager.log" 2>&1 &
-"$binary" -appdata "$work/data" > "$work/desktop.log" 2>&1 &
+wm_pid=$!
+QT_QPA_PLATFORM=xcb "$binary" -appdata "$work/data" > "$work/desktop.log" 2>&1 &
 app_pid=$!
-for ((i = 0; i < 80; i++)); do
-    if window=$(xdotool search --onlyvisible --pid "$app_pid" --name '^Throne [0-9]' | head -n1) && [[ -n "$window" ]]; then break; fi
-    if ! kill -0 "$app_pid" 2>/dev/null; then cat "$work/desktop.log"; exit 1; fi
-    sleep 0.25
-done
-[[ -n "${window:-}" ]] || { cat "$work/desktop.log"; exit 1; }
-xdotool windowactivate --sync "$window"
+window=$(timeout 45s xdotool search --sync --onlyvisible --all --limit 1 --pid "$app_pid" --class '^[Tt]hrone$')
+timeout 8s xdotool windowactivate --sync "$window"
 xdotool windowsize "$window" 1160 720 windowmove "$window" 40 40
 sleep 1
 import -window "$window" "$screenshots/profiles.png"
