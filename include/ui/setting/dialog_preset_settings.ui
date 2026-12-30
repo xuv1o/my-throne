@@ -112,6 +112,39 @@
        </item>
       </layout>
      </widget>
+     <widget class="QWidget" name="tab_xray">
+      <attribute name="title"><string notr="true">Xray</string></attribute>
+      <layout class="QFormLayout" name="xray_form">
+       <item row="0" column="0">
+        <widget class="QLabel" name="xray_routing_strategy_l">
+         <property name="text"><string>Routing domain strategy</string></property>
+        </widget>
+       </item>
+       <item row="0" column="1"><widget class="QComboBox" name="xray_routing_strategy"/></item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="xray_access_log_l">
+         <property name="text"><string>Access log</string></property>
+        </widget>
+       </item>
+       <item row="1" column="1"><widget class="QComboBox" name="xray_access_log"/></item>
+       <item row="2" column="1">
+        <widget class="QCheckBox" name="xray_dns_log">
+         <property name="text"><string>Log Xray DNS queries</string></property>
+        </widget>
+       </item>
+       <item row="3" column="0">
+        <widget class="QLabel" name="xray_policy_json_l">
+         <property name="text"><string>Policy JSON</string></property>
+        </widget>
+       </item>
+       <item row="3" column="1">
+        <widget class="QPlainTextEdit" name="xray_policy_json">
+         <property name="toolTip"><string>Native Xray policy for generated configurations. Complete Xray profiles use their own settings.</string></property>
+         <property name="placeholderText"><string>{"levels":{"0":{"handshake":4,"connIdle":300}}}</string></property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
      <widget class="QWidget" name="tab_tls">
       <attribute name="title">
        <string notr="true">TLS</string>

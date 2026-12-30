@@ -32,6 +32,17 @@ DialogPresetSettings::DialogPresetSettings(QWidget *parent) : QDialog(parent), u
     S_LOAD_BOOL(mux_default_on)
     ui->mux_xray->setSettings(Configs::XrayMuxSettings::Preset());
     ui->xray_default_mux->setChecked(snapshot_.xray_mux_default_on);
+    ui->xray_routing_strategy->addItems({"AsIs", "IPIfNonMatch", "IPOnDemand"});
+    ui->xray_routing_strategy->setCurrentText(snapshot_.xray_routing_strategy);
+    ui->xray_access_log->addItem(tr("Follow log level"), QStringLiteral("auto"));
+    ui->xray_access_log->addItem(tr("On"), QStringLiteral("on"));
+    ui->xray_access_log->addItem(tr("Off"), QStringLiteral("off"));
+    ui->xray_access_log->setCurrentIndex(qMax(0, ui->xray_access_log->findData(snapshot_.xray_access_log)));
+    ui->xray_dns_log->setChecked(snapshot_.xray_dns_log);
+    ui->xray_policy_json->setPlainText(snapshot_.xray_policy_json);
+    form->bind(ui->xray_policy_json, [](const QString &text) {
+        return Validation::JsonObject(text, Validation::Empty::Allowed);
+    });
 
     ui->fragment_implementation->addItems({"built-in", "custom"});
     S_LOAD_COMBO_STRING(fragment_implementation)
@@ -120,6 +131,10 @@ void DialogPresetSettings::accept() {
     S_SAVE_BOOL(mux_default_on)
     ui->mux_xray->settings().SaveAsPreset(proposed);
     proposed.xray_mux_default_on = ui->xray_default_mux->isChecked();
+    proposed.xray_routing_strategy = ui->xray_routing_strategy->currentText();
+    proposed.xray_access_log = ui->xray_access_log->currentData().toString();
+    proposed.xray_dns_log = ui->xray_dns_log->isChecked();
+    proposed.xray_policy_json = ui->xray_policy_json->toPlainText().trimmed();
 
     S_SAVE_COMBO_STRING(fragment_implementation)
     proposed.fragment_size = ui->fragment_size->text().trimmed();

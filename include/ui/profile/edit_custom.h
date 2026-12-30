@@ -37,4 +37,7 @@ private:
 private slots:
 
     void on_as_json_clicked();
+    void on_open_xray_clicked();
+    void on_save_xray_clicked();
+    void on_check_xray_clicked();
 };

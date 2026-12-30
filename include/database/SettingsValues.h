@@ -337,6 +337,10 @@ namespace Configs {
 
         // Xray
         QString xray_log_level = "warning";
+        QString xray_access_log = "auto";
+        bool xray_dns_log = false;
+        QString xray_routing_strategy = "AsIs";
+        QString xray_policy_json;
         int xray_mux_concurrency = 8;
         int xray_mux_max_connections = 0;
         int xray_mux_xudp_concurrency = 16;

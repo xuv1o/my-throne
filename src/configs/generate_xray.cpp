@@ -233,16 +233,23 @@ namespace Configs {
                 return;
             }
 
+            const auto &settings = *dataManager->settingsRepo;
+            const bool access = settings.xray_access_log == "on" ||
+                                (settings.xray_access_log == "auto" && settings.xray_log_level == "info");
             ctx.result->xrayConfig["log"] = QJsonObject{
-            {"loglevel", dataManager->settingsRepo->xray_log_level},
-            {"access", dataManager->settingsRepo->xray_log_level == "info" ? "" : "none"}
+                {"loglevel", settings.xray_log_level},
+                {"access", access ? "" : "none"},
+                {"dnsLog", settings.xray_dns_log},
             };
             ctx.result->xrayConfig["inbounds"] = inbounds;
             ctx.result->xrayConfig["outbounds"] = ctx.xrayOutbounds;
             ctx.result->xrayConfig["routing"] = QJsonObject{
-                {"domainStrategy", "AsIs"},
+                {"domainStrategy", settings.xray_routing_strategy},
                 {"rules", routeRules},
             };
+            if (!settings.xray_policy_json.isEmpty()) {
+                ctx.result->xrayConfig["policy"] = QString2QJsonObject(settings.xray_policy_json);
+            }
         }
 
     } // namespace gen

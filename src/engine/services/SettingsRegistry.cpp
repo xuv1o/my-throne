@@ -241,6 +241,13 @@ namespace Engine::SettingsRegistryImpl {
             list << enumKey(QStringLiteral("log_level"), &Settings::log_level,
                             QStringLiteral("trace debug info warn error fatal panic").split(QLatin1Char(' ')));
             list << enumKey(QStringLiteral("xray_log_level"), &Settings::xray_log_level, Configs::Xray::XrayLogLevels);
+            list << enumKey(QStringLiteral("xray_access_log"), &Settings::xray_access_log, {"auto", "on", "off"});
+            list << boolKey(QStringLiteral("xray_dns_log"), &Settings::xray_dns_log);
+            list << enumKey(QStringLiteral("xray_routing_strategy"), &Settings::xray_routing_strategy, {"AsIs", "IPIfNonMatch", "IPOnDemand"});
+            list << stringKey(QStringLiteral("xray_policy_json"), &Settings::xray_policy_json,
+                              [](const QString &text) { return Validation::JsonObject(text, Validation::Empty::Allowed).isEmpty(); },
+                              QStringLiteral("must be a JSON object or empty"));
+            list << intKey(QStringLiteral("traffic_sample_interval_ms"), &Settings::traffic_sample_interval_ms);
             list << boolKey(QStringLiteral("inbound_enabled"), &Settings::disable_mixed_inbound, true);
             list << stringKey(QStringLiteral("inbound_address"), &Settings::inbound_address,
                               [](const QString &text) { return Validation::Ip(text).isEmpty(); },
