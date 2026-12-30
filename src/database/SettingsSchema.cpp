@@ -107,6 +107,7 @@ namespace Configs::SettingsSchema {
                 {"log_file_keep_days", &SettingsValues::log_file_keep_days, Host, LogFiles, IntRange{0, 3650}},
                 {"splitter_state", &SettingsValues::splitter_state, Host},
                 {"enable_stats", &SettingsValues::enable_stats, Portable, RestartProfile},
+                {"traffic_sample_interval_ms", &SettingsValues::traffic_sample_interval_ms, Host, RestartProfile, IntRange{500, 3000}},
                 {"stats_tab", &SettingsValues::stats_tab},
                 {"stats_tab_order", &SettingsValues::stats_tab_order},
                 {"traffic_graph_hidden", &SettingsValues::traffic_graph_hidden},

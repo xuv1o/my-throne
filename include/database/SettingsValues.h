@@ -94,6 +94,7 @@ namespace Configs {
         int log_file_keep_days = 0;
         QString splitter_state = "";
         bool enable_stats = true;
+        int traffic_sample_interval_ms = 1000;
         int stats_tab = 0; // either connection or log
         // Object names of the stats tab pages, in the order the user dragged them into.
         QStringList stats_tab_order = {};

@@ -10,6 +10,7 @@
 #include <QHash>
 #include <QSet>
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 
@@ -25,10 +26,10 @@ namespace Stats {
     TrafficLooper *trafficLooper = new TrafficLooper;
 
     namespace {
-        constexpr qint64 kTrafficLooperProbeIntervalMs = 500;
+        constexpr qint64 kTrafficLooperIdleIntervalMs = 1000;
         constexpr qint64 kTrafficLooperEmitIntervalMs = 1000;
         constexpr qint64 kTrafficLooperSaveIntervalMs = 10000;
-        constexpr qint64 kTrafficLooperGapMs = 2000;
+
         constexpr size_t kTrafficLooperRateWindowProbes = 3;
         constexpr qsizetype kTrafficLooperMaxExtraLines = 4;
     }
@@ -38,7 +39,8 @@ namespace Stats {
         const auto now = MonotonicMs();
         const auto durationMs = lastProbeMs > 0 ? now - lastProbeMs : 0;
         lastProbeMs = now;
-        if (durationMs > kTrafficLooperGapMs) rateWindow.clear();
+        const auto gapMs = 4 * probeIntervalMs.load();
+        if (durationMs > gapMs) rateWindow.clear();
         RateProbe probe{durationMs, QVector<qint64>(lines.size() * 2, 0)};
 
         // The core leaves out the tags that carried nothing.
@@ -84,7 +86,7 @@ namespace Stats {
             }
         }
 
-        if (durationMs <= 0 || durationMs > kTrafficLooperGapMs) return;
+        if (durationMs <= 0 || durationMs > gapMs) return;
         rateWindow.push_back(std::move(probe));
         while (rateWindow.size() > kTrafficLooperRateWindowProbes) rateWindow.pop_front();
     }
@@ -108,13 +110,15 @@ namespace Stats {
         qint64 lastEmitMs = 0;
         qint64 lastPersistMs = MonotonicMs();
         // Half a probe of slack, so sleep jitter can't push an emission to the third probe.
-        const auto emitDue = [&lastEmitMs](qint64 now) {
-            if (now - lastEmitMs < kTrafficLooperEmitIntervalMs - kTrafficLooperProbeIntervalMs / 2) return false;
+        const auto emitDue = [&lastEmitMs](qint64 now, qint64 intervalMs) {
+            if (now - lastEmitMs < std::max(kTrafficLooperEmitIntervalMs, intervalMs) - intervalMs / 2) return false;
             lastEmitMs = now;
             return true;
         };
+        bool looping = false;
         while (true) {
-            QThread::msleep(kTrafficLooperProbeIntervalMs);
+            const auto intervalMs = loop_enabled ? probeIntervalMs.load() : kTrafficLooperIdleIntervalMs;
+            QThread::msleep(intervalMs);
 
             if (!loop_enabled) {
                 {
@@ -132,17 +136,14 @@ namespace Stats {
                         if (auto *sink = CurrentStatsSink()) sink->onTrafficStopped();
                     });
                 }
-                if (const auto now = MonotonicMs(); emitDue(now)) {
+                if (const auto now = MonotonicMs(); emitDue(now, kTrafficLooperIdleIntervalMs)) {
                     runOnUiThread([=] {
                         if (auto *sink = CurrentStatsSink()) sink->onTrafficSample(TrafficSample{.monoMs = now});
                     });
                 }
                 continue;
-            } else {
-                if (!looping) {
-                    looping = true;
-                }
             }
+            looping = true;
 
             qint64 now = 0;
             bool due = false;
@@ -152,9 +153,10 @@ namespace Stats {
             QList<int> ids;
             {
                 QMutexLocker lk(&loop_mutex);
+                if (!loop_enabled) continue;
                 UpdateAll();
                 now = MonotonicMs();
-                due = !lines.isEmpty() && emitDue(now);
+                due = !lines.isEmpty() && emitDue(now, intervalMs);
                 if (due) {
                     values = WindowRates();
                     const auto directLine = lines.size() - 1;

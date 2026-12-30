@@ -332,6 +332,7 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
     loadSpin(ui->log_file_keep_days, snapshot_.log_file_keep_days);
 
     ui->connection_statistics->setChecked(snapshot_.enable_stats);
+    ui->traffic_sample_interval->setValue(snapshot_.traffic_sample_interval_ms);
     ui->disable_traffic_aggregation->setChecked(snapshot_.disable_traffic_aggregation);
     S_LOAD_BOOL(start_minimal)
     ui->start_minimal->setDisabled(ui->disable_tray->isChecked());
@@ -677,6 +678,7 @@ void DialogBasicSettings::accept() {
     proposed.log_file_keep_days = ui->log_file_keep_days->value();
 
     proposed.enable_stats = ui->connection_statistics->isChecked();
+    proposed.traffic_sample_interval_ms = ui->traffic_sample_interval->value();
     proposed.disable_traffic_aggregation = ui->disable_traffic_aggregation->isChecked();
     proposed.language = ui->language->currentIndex();
     proposed.use_custom_icons = ui->enable_custom_icon->isChecked();

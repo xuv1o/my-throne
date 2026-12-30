@@ -6,6 +6,7 @@
 #include <QSet>
 #include <QVector>
 
+#include <atomic>
 #include <deque>
 #include <string>
 
@@ -40,8 +41,8 @@ namespace Stats {
 
     class TrafficLooper {
     public:
-        bool loop_enabled = false;
-        bool looping = false;
+        std::atomic<bool> loop_enabled{false};
+        std::atomic<qint64> probeIntervalMs{1000};
         QMutex loop_mutex;
 
         std::shared_ptr<TrafficLooperEntry> proxy;
