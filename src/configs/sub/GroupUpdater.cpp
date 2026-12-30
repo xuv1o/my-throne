@@ -23,6 +23,7 @@
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QJsonDocument>
 #include <QLocale>
 #include <QMutexLocker>
@@ -624,7 +625,7 @@ namespace Subscription {
             if (str.startsWith("base64:", Qt::CaseInsensitive)) {
                 QString payload = str.mid(7).trimmed();
                 if (payload.isEmpty()) return QString();
-                QByteArray decoded = QByteArray::fromBase64(payload.toUtf8(), 
+                QByteArray decoded = QByteArray::fromBase64(payload.toUtf8(),
                     QByteArray::Base64UrlEncoding | QByteArray::AbortOnBase64DecodingErrors);
                 if (decoded.isEmpty()) {
                     decoded = QByteArray::fromBase64(payload.toUtf8());
@@ -1116,7 +1117,10 @@ namespace Subscription {
 
     bool GroupUpdater::fetch(const QString &url, const QString &name, const RequestIdentity &identity, QByteArray &body,
                              Configs::SubUserInfo &subInfo, QString *error, FetchAnswer *answer) {
-        MW_show_log(">>>>>>>> " + QObject::tr("Requesting subscription: %1").arg(name));
+        const QString label = withoutUrls(name, url).simplified();
+        QElapsedTimer elapsed;
+        elapsed.start();
+        MW_show_log(QObject::tr("[Subscription] Downloading %1.").arg(label));
         HttpGetOptions options;
         options.maxBytes = kMaxSubscriptionBytes;
         options.userAgent = identity.userAgent;
@@ -1127,7 +1131,14 @@ namespace Subscription {
         if (answer != nullptr) answer->hwid = hwidAnswerOf(resp);
         if (!resp.error.isEmpty()) {
             const auto reason = withoutUrls(resp.error, url);
-            MW_show_log("<<<<<<<< " + QObject::tr("Requesting subscription %1 error: %2").arg(name, reason + "\n" + withoutUrls(QString::fromUtf8(resp.data), url)));
+            // A provider can echo authentication data in an error body. Never write that body to logs.
+            if (resp.status > 0) {
+                MW_show_log(QObject::tr("[Subscription] %1 failed after %2 ms (HTTP %3).")
+                                .arg(label).arg(elapsed.elapsed()).arg(resp.status));
+            } else {
+                MW_show_log(QObject::tr("[Subscription] %1 failed after %2 ms: %3")
+                                .arg(label).arg(elapsed.elapsed()).arg(reason.simplified()));
+            }
             if (error != nullptr) *error = reason;
             return false;
         }
@@ -1230,7 +1241,8 @@ namespace Subscription {
             return true;
         });
 
-        MW_show_log("<<<<<<<< " + QObject::tr("Subscription request fininshed: %1").arg(name));
+        MW_show_log(QObject::tr("[Subscription] Downloaded %1 bytes for %2 in %3 ms (HTTP %4).")
+                        .arg(body.size()).arg(label).arg(elapsed.elapsed()).arg(resp.status));
         if (subInfo.server_interval > 0) {
             MW_show_log(QObject::tr("Subscription server update interval: %1 hour(s)").arg(subInfo.server_interval));
         }
@@ -1243,12 +1255,11 @@ namespace Subscription {
         auto parseSink = sinkFor(sink, report);
         parseSink.offerAddresses = !downloaded;
 
-        MW_show_log(">>>>>>>> " + QObject::tr("Processing subscription data..."));
+        MW_show_log(QObject::tr("[Subscription] Validating profiles."));
         for (qsizetype i = 0; i < documents.size(); ++i) {
             ParseDocument(std::move(documents[i]), parseSink, fileNames.value(i));
         }
         sink.finish();
-        MW_show_log(">>>>>>>> " + QObject::tr("Process complete, applying..."));
 
         const int count = sink.stored();
         const int lost = sink.lost();
@@ -1449,7 +1460,7 @@ namespace Subscription {
             };
         }
 
-        MW_show_log(">>>>>>>> " + QObject::tr("Processing subscription data..."));
+        MW_show_log(QObject::tr("[Subscription] Validating profiles."));
         ParseDocument(std::move(body), parseSink);
         sink.flush();
 
@@ -1474,7 +1485,7 @@ namespace Subscription {
 
         // Verdicts for content the subscription no longer sends would only grow the table.
         if (countryRules) verdicts.removeIf([&arrived](const QHash<QByteArray, QString>::iterator it) { return !arrived.contains(it.key()); });
-        MW_show_log(">>>>>>>> " + QObject::tr("Process complete, applying..."));
+
         report.setImported(sink.stored());
 
         QString change_text;
@@ -1623,14 +1634,21 @@ namespace Subscription {
         // The subscription's own order replaced the group's above.
         group->Resort();
         // Stamped only once the update went through, so an interrupted one is retried instead of counting as fresh.
-        group->sub_last_update = QDateTime::currentSecsSinceEpoch();
-        // Only the database can refuse: no group is deleted while an update of it is queued or running.
-        if (!groupsRepo->Save(group) && result.ok()) {
-            result.failure = UpdateOutcome::Failure::Database;
-            result.error = QStringLiteral("The group could not be saved to the database.");
+        const auto previousUpdate = group->sub_last_update;
+        if (result.ok()) group->sub_last_update = QDateTime::currentSecsSinceEpoch();
+        // Save the resulting group order even if some profile changes failed.
+        if (!groupsRepo->Save(group)) {
+            group->sub_last_update = previousUpdate;
+            if (result.ok()) {
+                result.failure = UpdateOutcome::Failure::Database;
+                result.error = QStringLiteral("The group could not be saved to the database.");
+            }
         }
 
-        MW_show_log("<<<<<<<< " + QObject::tr("Change of %1:").arg(group->name) + "\n" + change_text);
+        MW_show_log(QObject::tr("[Subscription] %1: %2 added, %3 updated, %4 removed, %5 kept, %6 filtered.")
+                        .arg(withoutUrls(group->name, url).simplified()).arg(result.added).arg(result.updated)
+                        .arg(result.removed).arg(result.kept).arg(filteredOut));
+        if (!result.ok()) MW_show_log(QObject::tr("[Subscription] Update incomplete: %1").arg(result.error));
         if (report.hasProblems()) logImportReport(report);
         if (surface == Surface::Diff && settings->sub_show_change_popup) {
             const auto diffTitle = QObject::tr("Change of %1").arg(group->name);
