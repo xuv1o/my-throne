@@ -13,7 +13,12 @@ cp "$GITHUB_WORKSPACE/build/Throne" "$DEST"
 #### copy Throne.png ####
 cp "$GITHUB_WORKSPACE/res/public/Throne-app.png" "$DEST/Throne.png"
 
-source "$(dirname "$0")/extract_core_artifact.sh"
+if [[ -n "${THRONE_NATIVE_CORE_DIR:-}" ]]; then
+    install -m 0755 "$THRONE_NATIVE_CORE_DIR/ThroneCore" "$DEST/ThroneCore"
+    install -m 0644 "$THRONE_NATIVE_CORE_DIR/libcronet.so" "$DEST/libcronet.so"
+else
+    source "$(dirname "$0")/extract_core_artifact.sh"
+fi
 bash "$(dirname "$0")/fetch_rulesets.sh" "$DEST/rule-sets" "$GITHUB_WORKSPACE/build/srslist.h"
 
 #### copy plugins ####

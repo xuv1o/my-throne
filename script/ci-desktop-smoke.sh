@@ -127,6 +127,13 @@ if grep -q 'secret-error-body-marker' "$work/user-log.txt"; then
     echo "A provider error body was written to the subscription log." >&2
     exit 1
 fi
+preset=$(realpath "$(dirname "$0")/../res/routes/russia-direct.json")
+route_id=$("$ctl" -json call POST /v1/routes --body "$(cat "$preset")" | jq -er '
+    .route | select(.name == "Russia Direct" and .default_outbound == -1)
+    | select([.rules[].attributes.outbound] == [-2, -2, -1, -2])
+    | .id')
+"$ctl" route "$route_id" >/dev/null
+"$ctl" -json routes | jq -e --argjson id "$route_id" '.routes[] | select(.id == $id and .active) | .active'
 "$ctl" shutdown --yes >/dev/null
 wait "$app_pid"
 app_pid=

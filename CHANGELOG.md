@@ -1,3 +1,9 @@
+#### 1.5.0-my-throne.1
+
+- Add Russia Direct with service-specific bypass rules for VK, Mail.ru, Yandex, and Russian banks.
+- Keep the proxy as the default outbound and prefer it for sites on the Russian blocklist outside the explicit bypass.
+- Package the Linux x86-64 GUI, native core, Qt runtime, and routing rule sets together.
+
 #### 1.5.0
 
 * Add NetBird, SSTP and Sudoku profiles

@@ -38,7 +38,7 @@ jobs:
       - name: Install build and desktop test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build ccache protobuf-compiler libx11-dev libx11-xcb-dev libxcb1-dev \
+          sudo apt-get install -y cmake ninja-build ccache protobuf-compiler patchelf libx11-dev libx11-xcb-dev libxcb1-dev \
             libxkbcommon-dev libxkbcommon-x11-0 libgl-dev libegl-dev libgl1-mesa-dri libwayland-dev libxcb-cursor0 libxcb-xinerama0 \
             libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xinput0 libxcb-xfixes0 libxcb-shape0 libxcb-util1 \
             xvfb xauth xdotool x11-utils openbox imagemagick jq dbus-x11
@@ -79,18 +79,32 @@ jobs:
         working-directory: build/throne-api
         run: go build -o ../thronectl ./cmd/thronectl
 
-      - name: Archive the Linux build
+      - name: Package the portable Linux build
         run: |
-          tar -czf build/my-throne-linux-amd64.tar.gz -C build Throne ThroneCore libcronet.so thronectl
+          export DEST="$PWD/build/release/My-Throne"
+          export QT_PREFIX="$RUNNER_TEMP/Qt"
+          export THRONE_NATIVE_CORE_DIR="$PWD/build/native-core"
+          script/deploy_linux64.sh
+          install -m 0755 build/thronectl "$DEST/thronectl"
+          install -m 0644 res/routes/russia-direct.json "$DEST/russia-direct.json"
+          sed -n 's/^#### *//p' CHANGELOG.md | head -n1 > "$DEST/Version"
+          unlink "$DEST/Throne.debug"
+          tar -czf build/my-throne-linux-amd64.tar.gz -C build/release My-Throne
+          cd build
+          sha256sum my-throne-linux-amd64.tar.gz > my-throne-linux-amd64.tar.gz.sha256
 
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: my-throne-linux-amd64
-          path: build/my-throne-linux-amd64.tar.gz
+          path: |
+            build/my-throne-linux-amd64.tar.gz
+            build/my-throne-linux-amd64.tar.gz.sha256
           if-no-files-found: error
 
       - name: Exercise protocol imports and capture the isolated desktop
-        run: dbus-run-session -- xvfb-run -a -s '-screen 0 1280x800x24' script/ci-desktop-smoke.sh build/Throne build/thronectl build/screenshots
+        run: |
+          env -u LD_LIBRARY_PATH -u QT_PLUGIN_PATH dbus-run-session -- xvfb-run -a -s '-screen 0 1280x800x24' \
+            script/ci-desktop-smoke.sh build/release/My-Throne/Throne build/release/My-Throne/thronectl build/screenshots
 
       - uses: actions/upload-artifact@v7.0.2
         with:
