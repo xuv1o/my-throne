@@ -415,10 +415,7 @@ void MainWindow::on_menu_scan_qr_triggered() {
         MessageBoxInfo(software_name, tr("QR Code not found"));
         return;
     }
-    for (const QString &text : texts) {
-        MW_show_log("QR Code Result:\n" + text);
-        import_or_handle_deeplink(text, gid);
-    }
+    for (const QString &text : texts) import_or_handle_deeplink(text, gid);
 }
 
 void MainWindow::on_menu_clear_test_result_triggered() {
