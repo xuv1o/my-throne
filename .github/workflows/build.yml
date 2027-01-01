@@ -2,7 +2,7 @@ name: macOS ARM64 cache-free smoke
 on:
   push:
     branches: [ci/macos-no-ccache-smoke]
-    paths: ['.github/workflows/build.yml']
+    paths: ['.github/workflows/build.yml', 'cmake/myproto.cmake']
 env:
   # Every job's Go, and the golang image the Dockerfile builds thronectl with. The x64/x86 Windows and the macOS cores
   # take the same release from throneproj/go (branch legacy/go<version>), which adds Windows 7 SP1 and macOS 11 support
@@ -296,6 +296,10 @@ jobs:
           cd build
           curl -fLso srslist.h "https://raw.githubusercontent.com/throneproj/routeprofiles/rule-set/srslist.h"
           cmake -GNinja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DNKR_PACKAGE_MACOS=1 -DCMAKE_OSX_DEPLOYMENT_TARGET=${{ matrix.osx_target }} -DCMAKE_OSX_ARCHITECTURES=${{ matrix.target }} $LAUNCHER_ARGS ..
+          ninja myproto
+          generator=$(find . -type f -name spb-protoc -print -quit)
+          test -n "$generator"
+          lipo -verify_arch x86_64 "$generator"
           ninja
           cd ..
           ./script/deploy_macos.sh
@@ -306,6 +310,11 @@ jobs:
           app="$DEST/Throne.app"
           test -d "$app"
           lipo -verify_arch arm64 "$app/Contents/MacOS/Throne"
+          while IFS= read -r -d '' binary; do
+            if file -b "$binary" | grep -q Mach-O; then
+              lipo -verify_arch arm64 "$binary"
+            fi
+          done < <(find "$app/Contents/MacOS" -type f -print0)
           codesign --verify --deep --strict "$app"
       # ========================================================================================================= Deployments
       - &tar-deployment
