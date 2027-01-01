@@ -14,6 +14,8 @@ My Throne is an unofficial fork of [Throne](https://github.com/throneproj/Throne
 
 The fork retains upstream support for WireGuard, AmneziaWG, HTTP(S), SOCKS, Shadowsocks, VLESS, VMess, Trojan, Hysteria2, TUIC, and other protocols. See the [upstream documentation](https://throneproj.github.io/) for protocol and routing details.
 
+Tailcat runs in the bundled sing-box core. The **Tor** profile uses the locally installed `tor` executable. **ShadowsocksR** uses `mihomo` and accepts SSR links and Clash entries. **Juicity** uses `juicity-client` and accepts Juicity share links. Install the client you need and make it available on `PATH`. Throne generates its config and starts it for the selected profile. [Tailcat](https://sing-box.sagernet.org/en/docs/configuration/outbound/tailcat/) [Tor](https://sing-box.sagernet.org/en/docs/configuration/outbound/tor/) [ShadowsocksR](https://wiki.metacubex.one/en/config/proxies/ssr/) [Juicity](https://github.com/juicity/juicity/blob/main/cmd/client/README.md)
+
 ## Build and run on Linux
 
 Download the Linux x86-64 archive from [Releases](https://github.com/xuv1o/my-throne/releases). It includes the GUI, cores, Qt runtime, and routing rule sets. Extract it and run `My-Throne/Throne`. [Linux CI](https://github.com/xuv1o/my-throne/actions/workflows/linux-ci.yml) also runs a desktop smoke test.

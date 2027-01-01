@@ -1,5 +1,6 @@
 #include "include/configs/generate.h"
 #include "include/configs/generate_internal.h"
+#include "include/configs/outbounds/extended.h"
 #include "include/api/RPC.h"
 #include "include/configs/AutoSelectorPlan.h"
 #include "include/configs/HopPath.h"
@@ -456,6 +457,10 @@ namespace Configs {
                 return;
             }
             auto &extraCoreData = *ctx.result->extraCoreData;
+            if (const auto *managed = dynamic_cast<ManagedProxy *>(outbound)) {
+                ctx.error = managed->PrepareExtraCore(extraCoreData);
+                return;
+            }
             extraCoreData.path = QFileInfo(outbound->extraCorePath).canonicalFilePath();
             extraCoreData.args = outbound->extraCoreArgs;
             extraCoreData.config = outbound->extraCoreConf;

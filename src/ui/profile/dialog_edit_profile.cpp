@@ -9,6 +9,7 @@
 #include "include/ui/profile/edit_autoselector.h"
 #include "include/ui/profile/edit_chain.h"
 #include "include/ui/profile/edit_custom.h"
+#include "include/ui/profile/edit_extended.h"
 #include "include/ui/profile/edit_direct.h"
 #include "include/ui/profile/edit_dnstt.h"
 #include "include/ui/profile/edit_extra_core.h"
@@ -67,12 +68,14 @@ EditorFactory editorFactory(const QString &type) {
         {"socks", makeEditor<EditSocks>},
         {"http", makeEditor<EditHttp>},
         {"shadowsocks", makeEditor<EditShadowSocks>},
+        {"shadowsocksr", makeEditor<EditExtended>},
         {"trojan", makeEditor<EditTrojan>},
         {"vmess", makeEditor<EditVMess>},
         {"vless", makeEditor<EditVless>},
         {"xrayvless", makeEditor<EditXrayVless>},
         {"hysteria", makeEditor<EditHysteria>},
         {"tuic", makeEditor<EditTuic>},
+        {"juicity", makeEditor<EditExtended>},
         {"naive", makeEditor<EditNaive>},
         {"trusttunnel", makeEditor<EditTrustTunnel>},
         {"anytls", makeEditor<EditAnyTLS>},
@@ -88,6 +91,8 @@ EditorFactory editorFactory(const QString &type) {
         {"ikev2", makeEditor<EditIKEv2>},
         {"sstp", makeEditor<EditSSTP>},
         {"tailscale", makeEditor<EditTailScale>},
+        {"tailcat", makeEditor<EditExtended>},
+        {"tor", makeEditor<EditExtended>},
         {"netbird", makeEditor<EditNetBird>},
         {"ssh", makeEditor<EditSSH>},
         {"dnstt", makeEditor<EditDnstt>},

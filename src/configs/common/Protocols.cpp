@@ -34,6 +34,7 @@
 #include "include/configs/outbounds/ssh.h"
 #include "include/configs/outbounds/custom.h"
 #include "include/configs/outbounds/extracore.h"
+#include "include/configs/outbounds/extended.h"
 #include "include/configs/outbounds/naive.h"
 #include "include/configs/outbounds/direct.h"
 #include "include/configs/outbounds/dnstt.h"
@@ -58,6 +59,9 @@ namespace Configs::Protocols {
             {.id = "shadowsocks", .create = protocolsCreate<shadowsocks>,
              .importSchemes = {"ss://"}, .importSingBox = {"shadowsocks"}, .importClash = {"ss"},
              .filterRank = 1, .filterLabel = QT_TRANSLATE_NOOP("DialogEditGroupAdvanced", "Shadowsocks")},
+            {.id = "shadowsocksr", .create = +[]() -> outbound * { return new ManagedProxy(ManagedProxy::ShadowsocksR); },
+             .flags = NoScan, .importSchemes = {"ssr://"}, .importSingBox = {"shadowsocksr"}, .importClash = {"ssr"},
+             .filterRank = 29, .filterLabel = QT_TRANSLATE_NOOP("DialogEditGroupAdvanced", "ShadowsocksR")},
             {.id = "trojan", .create = protocolsCreate<Trojan>,
              .importSchemes = {"trojan://"}, .importSingBox = {"trojan"}, .importClash = {"trojan"},
              .filterRank = 4, .filterLabel = QT_TRANSLATE_NOOP("DialogEditGroupAdvanced", "Trojan")},
@@ -77,6 +81,9 @@ namespace Configs::Protocols {
             {.id = "tuic", .create = protocolsCreate<tuic>,
              .importSchemes = {"tuic://"}, .importSingBox = {"tuic"}, .importClash = {"tuic"},
              .filterRank = 6, .filterLabel = QT_TRANSLATE_NOOP("DialogEditGroupAdvanced", "TUIC")},
+            {.id = "juicity", .create = +[]() -> outbound * { return new ManagedProxy(ManagedProxy::Juicity); },
+             .flags = NoScan, .importSchemes = {"juicity://"},
+             .filterRank = 30, .filterLabel = QT_TRANSLATE_NOOP("DialogEditGroupAdvanced", "Juicity")},
             {.id = "naive", .create = protocolsCreate<naive>,
              .importSchemes = {"naive+https://", "naive+quic://"}, .importSingBox = {"naive"}, .importClash = {"naive"},
              .filterRank = 16, .filterLabel = QT_TRANSLATE_NOOP("DialogEditGroupAdvanced", "NaiveProxy")},
@@ -125,6 +132,12 @@ namespace Configs::Protocols {
             {.id = "netbird", .create = protocolsCreate<netbird>, .flags = VpnEndpoint | Serverless | NoScan,
              .importSingBox = {"netbird"},
              .filterRank = 27, .filterLabel = QT_TRANSLATE_NOOP("DialogEditGroupAdvanced", "NetBird")},
+            {.id = "tailcat", .create = protocolsCreate<Tailcat>, .flags = Serverless | NoScan,
+             .importSingBox = {"tailcat"},
+             .filterRank = 31, .filterLabel = QT_TRANSLATE_NOOP("DialogEditGroupAdvanced", "Tailcat")},
+            {.id = "tor", .create = protocolsCreate<Tor>, .flags = Serverless | NoScan,
+             .importSingBox = {"tor"},
+             .filterRank = 32, .filterLabel = QT_TRANSLATE_NOOP("DialogEditGroupAdvanced", "Tor")},
             {.id = "ssh", .create = protocolsCreate<ssh>,
              .importSchemes = {"ssh://"}, .importSingBox = {"ssh"}, .importClash = {"ssh"},
              .filterRank = 12, .filterLabel = QT_TRANSLATE_NOOP("DialogEditGroupAdvanced", "SSH")},

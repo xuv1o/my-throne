@@ -1,3 +1,9 @@
+#### 1.5.0-my-throne.4
+
+- Add Tailcat and Tor profiles using sing-box.
+- Add ShadowsocksR through Mihomo with SSR link and Clash imports.
+- Add Juicity through juicity-client with share link import.
+
 #### 1.5.0-my-throne.3
 
 - Add native sing-box endpoint profiles and JSON file tools for sing-box and Xray.

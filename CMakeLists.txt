@@ -417,6 +417,8 @@ set(PROJECT_SOURCES
 
         include/ui/profile/edit_custom.h
         src/ui/profile/edit_custom.cpp
+        include/ui/profile/edit_extended.h
+        src/ui/profile/edit_extended.cpp
         include/ui/profile/edit_custom.ui
 
         include/ui/profile/edit_extra_core.h
@@ -733,6 +735,8 @@ set(PROJECT_SOURCES
         include/ui/stats/dialog_auto_selector.h
         src/ui/stats/dialog_auto_selector.cpp
         include/configs/outbounds/extracore.h
+        include/configs/outbounds/extended.h
+        src/configs/outbounds/extended.cpp
         include/ui/profile/edit_advanced.h
         src/ui/profile/edit_advanced.cpp
         include/ui/profile/edit_advanced.ui
