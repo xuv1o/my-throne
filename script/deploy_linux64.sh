@@ -8,7 +8,7 @@ rm -rf "$DEST"
 mkdir -p "$DEST/usr/lib" "$DEST/usr/plugins/platforms"
 
 #### copy binary ####
-cp "$GITHUB_WORKSPACE/build/Throne" "$DEST"
+install -m 0755 "$GITHUB_WORKSPACE/build/Throne" "$DEST/Throne"
 
 #### copy Throne.png ####
 cp "$GITHUB_WORKSPACE/res/public/Throne-app.png" "$DEST/Throne.png"
