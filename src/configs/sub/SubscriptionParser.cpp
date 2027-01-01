@@ -1073,6 +1073,11 @@ namespace Subscription {
 
             const auto subType = getSingBoxSubType(doc);
             if (subType == SingBoxSubType::outboundObject) {
+                const auto type = doc.object()["type"].toString();
+                if (type == "shadowsocksr" || type == "tailcat" || type == "tor") {
+                    singBox(QJsonDocument(QJsonArray{doc.object()}), SingBoxSubType::outboundJsonArray);
+                    return;
+                }
                 auto ent = Configs::ProfilesRepo::NewProfile("custom");
                 ent->Custom()->type = Configs::Custom::CustomOutbound;
                 ent->Custom()->config = toQString(text);
