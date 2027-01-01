@@ -45,24 +45,24 @@
     </layout>
    </item>
    <item>
-    <widget class="QWidget" name="xray_tools" native="true">
-     <layout class="QHBoxLayout" name="xray_tools_layout">
+    <widget class="QWidget" name="json_tools" native="true">
+     <layout class="QHBoxLayout" name="json_tools_layout">
       <property name="leftMargin"><number>0</number></property>
       <property name="rightMargin"><number>0</number></property>
       <item>
-       <widget class="QPushButton" name="open_xray">
+       <widget class="QPushButton" name="open_json">
         <property name="text"><string>Open JSON…</string></property>
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="save_xray">
+       <widget class="QPushButton" name="save_json">
         <property name="text"><string>Save JSON…</string></property>
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="check_xray">
-        <property name="text"><string>Check with Xray</string></property>
-        <property name="toolTip"><string>Validate this JSON with the bundled Xray core without starting it.</string></property>
+       <widget class="QPushButton" name="check_json">
+        <property name="text"><string>Check with Core</string></property>
+        <property name="toolTip"><string>Ask the selected core to validate this JSON.</string></property>
        </widget>
       </item>
      </layout>
@@ -82,9 +82,9 @@
  </widget>
  <tabstops>
   <tabstop>as_json</tabstop>
-  <tabstop>open_xray</tabstop>
-  <tabstop>save_xray</tabstop>
-  <tabstop>check_xray</tabstop>
+  <tabstop>open_json</tabstop>
+  <tabstop>save_json</tabstop>
+  <tabstop>check_json</tabstop>
   <tabstop>config_simple</tabstop>
  </tabstops>
  <resources/>

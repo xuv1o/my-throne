@@ -16,8 +16,6 @@ class EditCustom : public QWidget, public ProfileEditor {
 
 public:
     QString preset_core;
-    QString preset_command;
-    QString preset_config;
 
     explicit EditCustom(QWidget *parent = nullptr);
 
@@ -37,7 +35,7 @@ private:
 private slots:
 
     void on_as_json_clicked();
-    void on_open_xray_clicked();
-    void on_save_xray_clicked();
-    void on_check_xray_clicked();
+    void on_open_json_clicked();
+    void on_save_json_clicked();
+    void on_check_json_clicked();
 };

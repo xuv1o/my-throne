@@ -1,3 +1,10 @@
+#### 1.5.0-my-throne.3
+
+- Add native sing-box endpoint profiles and JSON file tools for sing-box and Xray.
+- Open raw sing-box routes from standalone JSON or a full config.
+- Connect Extra Core profiles through SOCKS5 or HTTP CONNECT.
+- Keep imported QR payloads out of the application log.
+
 #### 1.5.0-my-throne.2
 
 - Open, save, and validate native Xray JSON from the Xray profile editor.

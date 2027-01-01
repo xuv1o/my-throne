@@ -13,12 +13,15 @@ namespace Configs
         bool HasServerEndpoint() override { return false; }
 
         static constexpr auto CustomOutbound = "outbound";
+        static constexpr auto CustomEndpoint = "endpoint";
         static constexpr auto CustomFullConfig = "fullconfig";
         static constexpr auto CustomXrayOutbound = "xrayoutbound";
         static constexpr auto CustomXrayFullConfig = "xrayfullconfig";
 
         QString config;
         QString type;
+
+        bool IsSingBoxNode() const { return type == CustomOutbound || type == CustomEndpoint; }
 
         bool ParseFromJson(const QJsonObject &object) override {
             if (object.isEmpty()) return false;
@@ -43,9 +46,10 @@ namespace Configs
 
         QString DisplayType() override
         {
-            if (type == CustomOutbound) {
+            if (IsSingBoxNode()) {
                 auto outboundType = QString2QJsonObject(config)["type"].toString();
                 if (!outboundType.isEmpty()) outboundType[0] = outboundType[0].toUpper();
+                if (type == CustomEndpoint) return outboundType.isEmpty() ? "Custom Endpoint" : "Custom " + outboundType + " Endpoint";
                 return outboundType.isEmpty() ? "Custom Outbound" : "Custom " + outboundType + " Outbound";
             } else if (type == CustomFullConfig) {
                 return "Custom Config";
@@ -69,7 +73,8 @@ namespace Configs
 
         bool IsEndpoint() override
         {
-            // Only raw sing-box outbound JSON can describe an endpoint: the types the core registers only as endpoints.
+            if (type == CustomEndpoint) return true;
+            // Older raw profiles infer their endpoint role from the core's known endpoint types.
             if (type != CustomOutbound) return false;
             static const QStringList endpointTypes = {"wireguard", "tailscale", "netbird", "masque", "masque-client", "masque-server",
                                                       "openvpn-client", "openvpn-server", "openconnect",

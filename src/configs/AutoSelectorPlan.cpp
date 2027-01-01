@@ -104,7 +104,7 @@ namespace Configs
                 const auto custom = member->Custom();
                 if (custom == nullptr) return AutoSelectorSkip::Missing;
                 // Only a sing-box full config is excluded; an Xray one gets its own instance.
-                if (custom->type != Custom::CustomOutbound && custom->type != Custom::CustomXrayOutbound
+                if (!custom->IsSingBoxNode() && custom->type != Custom::CustomXrayOutbound
                     && custom->type != Custom::CustomXrayFullConfig) {
                     return AutoSelectorSkip::FullConfig;
                 }

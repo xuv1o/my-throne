@@ -7,6 +7,7 @@
 #include "include/ui/setting/RouteDnsEditor.h"
 #include "include/ui/setting/ThemeManager.hpp"
 #include "include/ui/setting/route/RouteEditorCommon.h"
+#include "include/ui/utils/NativeFileDialog.h"
 #include "include/ui/utils/ValidationForm.h"
 
 #include <QAbstractItemView>
@@ -14,6 +15,7 @@
 #include <QCheckBox>
 #include <QCompleter>
 #include <QDialogButtonBox>
+#include <QFile>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QJsonDocument>
@@ -182,8 +184,49 @@ RawRouteItem::RawRouteItem(QWidget* parent, const std::shared_ptr<Configs::Route
         if (!jsonEdit->formatDocument()) MessageBoxInfo(tr("Raw routing profile"), tr("The route must be a valid JSON object"));
     });
 
+    auto* openBtn = new QPushButton(tr("Open Route JSON…"), this);
+    connect(openBtn, &QPushButton::clicked, this, [this] {
+        const auto title = tr("Open Route JSON");
+        const auto path = NativeFileDialog::getOpenFileName(this, title, {}, tr("JSON files (*.json)"));
+        if (path.isEmpty()) return;
+
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly)) {
+            MessageBoxWarning(title, file.errorString());
+            return;
+        }
+        constexpr qint64 maxRouteBytes = 4 * 1024 * 1024;
+        const auto bytes = file.read(maxRouteBytes + 1);
+        if (file.error() != QFileDevice::NoError || bytes.size() > maxRouteBytes) {
+            MessageBoxWarning(title, file.error() == QFileDevice::NoError
+                ? tr("The JSON file is larger than 4 MiB.") : file.errorString());
+            return;
+        }
+        QJsonParseError error;
+        const auto document = QJsonDocument::fromJson(bytes, &error);
+        if (!document.isObject()) {
+            MessageBoxWarning(title, error.error == QJsonParseError::NoError
+                ? tr("The route must be a JSON object.") : error.errorString());
+            return;
+        }
+        auto route = document.object();
+        if (route.contains("route")) {
+            if (!route["route"].isObject()) {
+                MessageBoxWarning(title, tr("The sing-box \"route\" field must be an object."));
+                return;
+            }
+            route = route["route"].toObject();
+        } else if (route.contains("inbounds") || route.contains("outbounds") || route.contains("routing")) {
+            MessageBoxWarning(title, tr("No sing-box \"route\" object was found in this configuration."));
+            return;
+        }
+        if (QMessageBox::question(this, title, tr("Replace the route currently in the editor?")) != QMessageBox::Yes) return;
+        jsonEdit->setPlainText(QJsonObject2QString(route, false));
+    });
+
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, Qt::Horizontal, this);
     auto* bottom = new QHBoxLayout();
+    bottom->addWidget(openBtn);
     bottom->addWidget(formatBtn);
     bottom->addStretch();
     bottom->addWidget(buttons);

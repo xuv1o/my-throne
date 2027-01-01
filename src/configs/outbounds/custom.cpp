@@ -643,8 +643,9 @@ namespace Configs
                 return message + QLatin1Char(' ') + QCoreApplication::translate("Validation", "Comments are not allowed in the JSON.");
             }
             const auto root = QJsonDocument::fromJson(text.toUtf8()).object();
-            if (subtype == Custom::CustomOutbound && customValueNamed(root, "type").toString().trimmed().isEmpty()) {
-                return QCoreApplication::translate("Validation", "Add the outbound type, for example \"type\": \"socks\".");
+            if ((subtype == Custom::CustomOutbound || subtype == Custom::CustomEndpoint) &&
+                customValueNamed(root, "type").toString().trimmed().isEmpty()) {
+                return QCoreApplication::translate("Validation", "Add the sing-box \"type\" field.");
             }
             if (subtype == Custom::CustomXrayOutbound && customValueNamed(root, "protocol").toString().trimmed().isEmpty()) {
                 return QCoreApplication::translate("Validation", "Add the protocol, for example \"protocol\": \"vless\".");
@@ -661,7 +662,7 @@ namespace Configs
     void Custom::Validate(Validation::Issues& issues)
     {
         outbound::Validate(issues);
-        const QStringList subtypes{CustomOutbound, CustomFullConfig, CustomXrayOutbound, CustomXrayFullConfig};
+        const QStringList subtypes{CustomOutbound, CustomEndpoint, CustomFullConfig, CustomXrayOutbound, CustomXrayFullConfig};
         if (!subtypes.contains(type)) {
             // OneOf trims, but Build() and the strip compare exactly.
             auto subtypeMessage = Validation::OneOf(type, subtypes, Validation::Empty::Required);
@@ -687,7 +688,7 @@ namespace Configs
 
     QString Custom::GetAddress()
     {
-        if (type == CustomOutbound) return QString2QJsonObject(config)["server"].toString();
+        if (IsSingBoxNode()) return QString2QJsonObject(config)["server"].toString();
         // EffectiveSecurity's private-server check reads this, so it must be the destination Xray dials.
         if (type == CustomXrayOutbound) return xrayOutboundAddress(QString2QJsonObject(config));
         return {};
@@ -695,7 +696,7 @@ namespace Configs
 
     QString Custom::DisplayAddress()
     {
-        if (type == CustomOutbound) {
+        if (IsSingBoxNode()) {
             const auto obj = QString2QJsonObject(config);
             return ::DisplayAddress(obj["server"].toString(), obj["server_port"].toInt());
         }
@@ -709,7 +710,7 @@ namespace Configs
 
     SecurityInfo Custom::GetSecurity()
     {
-        if (type == CustomOutbound) {
+        if (IsSingBoxNode()) {
             return analyzeSingBoxOutbound(QString2QJsonObject(config));
         }
         if (type == CustomFullConfig) {
@@ -732,7 +733,7 @@ namespace Configs
     QJsonObject Custom::ExportIdentity()
     {
         QJsonObject ob;
-        if (type == CustomOutbound) {
+        if (IsSingBoxNode()) {
             ob = singBoxOutboundIdentity(QString2QJsonObject(config));
         } else if (type == CustomFullConfig) {
             const auto obj = QString2QJsonObject(config);

@@ -60,6 +60,7 @@ namespace Configs
 
         QString socksAddress = "127.0.0.1";
         int socksPort = 1080;
+        QString proxyType = "socks";
         QString extraCorePath;
         QString extraCoreArgs;
         QString extraCoreConf;
@@ -70,6 +71,7 @@ namespace Configs
             if (object.contains("name")) name = object["name"].toString();
             if (object.contains("socks_address")) socksAddress = object["socks_address"].toString();
             if (object.contains("socks_port")) socksPort = object["socks_port"].toInt();
+            if (object.contains("proxy_type")) proxyType = object["proxy_type"].toString();
             if (object.contains("extra_core_path")) extraCorePath = object["extra_core_path"].toString();
             if (object.contains("extra_core_args")) extraCoreArgs = object["extra_core_args"].toString();
             if (object.contains("extra_core_conf")) extraCoreConf = object["extra_core_conf"].toString();
@@ -83,6 +85,7 @@ namespace Configs
             object["type"] = "extracore";
             object["socks_address"] = socksAddress;
             object["socks_port"] = socksPort;
+            if (proxyType != "socks") object["proxy_type"] = proxyType;
             object["extra_core_path"] = extraCorePath;
             object["extra_core_args"] = extraCoreArgs;
             object["extra_core_conf"] = extraCoreConf;
@@ -105,6 +108,9 @@ namespace Configs
             };
             report("socks_address", Validation::Host(socksAddress), socksAddress);
             report("socks_port", Validation::Port(QString::number(socksPort)), QString::number(socksPort));
+            if (proxyType != "socks" && proxyType != "http") {
+                report("proxy_type", QCoreApplication::translate("Validation", "Choose SOCKS5 or HTTP CONNECT."));
+            }
             report("extra_core_path", Validation::Required(extraCorePath));
             report("extra_core_args", Checks::ExtraCoreArgs(extraCoreArgs));
             report("extra_core_conf", Checks::ExtraCoreConfigArg(extraCoreArgs, extraCoreConf));
@@ -112,11 +118,7 @@ namespace Configs
 
         BuildResult Build() override
         {
-            QJsonObject socksOutbound;
-            socksOutbound["type"] = "socks";
-            socksOutbound["server"] = socksAddress;
-            socksOutbound["server_port"] = socksPort;
-            return {socksOutbound, ""};
+            return {QJsonObject{{"type", proxyType}, {"server", socksAddress}, {"server_port", socksPort}}, {}};
         }
     };
 }

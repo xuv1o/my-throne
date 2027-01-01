@@ -16,7 +16,7 @@ The fork retains upstream support for WireGuard, AmneziaWG, HTTP(S), SOCKS, Shad
 
 ## Build and run on Linux
 
-[Linux CI](https://github.com/xuv1o/my-throne/actions/workflows/linux-ci.yml) builds the Linux x86-64 GUI and core. Successful build artifacts are attached to the workflow run. The archive includes the Qt runtime and routing rule sets. Extract it and run `My-Throne/Throne`. Upstream releases and upstream package repositories distribute Throne.
+Download the Linux x86-64 archive from [Releases](https://github.com/xuv1o/my-throne/releases). It includes the GUI, cores, Qt runtime, and routing rule sets. Extract it and run `My-Throne/Throne`. [Linux CI](https://github.com/xuv1o/my-throne/actions/workflows/linux-ci.yml) also runs a desktop smoke test.
 
 For a local source build, install the [upstream Linux build dependencies](https://throneproj.github.io/get_started/installation/#build-from-source), then run these commands from the checkout.
 
@@ -27,13 +27,17 @@ install -m 644 build/native-core/libcronet.so build/libcronet.so
 script/run-local.sh
 ```
 
-## Native Xray controls
+## Native configs and routing
 
-Create a **Custom Xray Config** or **Custom Xray Outbound** profile to edit native JSON. Open and save JSON files directly and use **Check with Xray** to validate the draft without starting its listeners. Full configs can define their own policy, DNS, outbounds, routing rules and balancers. Throne still manages its bridge, system proxy, and TUN. Use **Export Config** on a profile to inspect the effective Xray and sing-box configs.
+Use **Custom (sing-box outbound)**, **Custom (sing-box endpoint)**, or **Custom (Xray outbound)** to supply native protocol options and still use Throne’s routing. Use **Open JSON**, **Save JSON**, and **Check with Core** from the editor. If a standalone check reports a missing reference to another outbound or rule set, use a full config containing both objects.
 
-Under **Settings → Preset Settings → Xray**, configure routing domain strategy, access logging, DNS logging, and a native policy object for generated Xray profiles. Full Xray profiles keep their own configuration. The same generated defaults are available through the settings API as `xray_routing_strategy`, `xray_access_log`, `xray_dns_log`, and `xray_policy_json`.
+Choose **Custom (sing-box config)** or **Custom (Xray config)** for a complete config with its own DNS and routing. A full sing-box config supplies its own listeners. Throne adds the bridge for a full Xray config. Use **Export Config** to inspect what the cores receive.
 
-[Desktop builds](https://github.com/xuv1o/my-throne/actions/workflows/build.yml) target Windows x86, x86-64 and ARM64, macOS Intel and Apple Silicon, and Linux x86-64 and ARM64.
+In **Routing**, create a raw routing profile and use **Open Route JSON** to load rules from a standalone route object or the `route` section of a sing-box config. Choose the destination for any rules that refer to tags from another setup.
+
+Use **Extra Core** for a locally installed client that exposes a SOCKS5 or HTTP CONNECT proxy. Choose its executable and supply its arguments, proxy address, and port. Add `%s` where the client expects a config file path if you enter its config in Throne.
+
+Under **Settings → Preset Settings → Xray**, configure routing domain strategy, access logging, DNS logging, and a native policy object for generated Xray profiles. The same defaults are available through the settings API as `xray_routing_strategy`, `xray_access_log`, `xray_dns_log`, and `xray_policy_json`.
 
 ## Russia Direct
 

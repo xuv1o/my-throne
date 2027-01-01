@@ -110,7 +110,7 @@ EditorFactory editorFactory(const QString &type) {
 }
 
 bool isCustomSubtype(const QString &type) {
-    return type == Configs::Custom::CustomOutbound || type == Configs::Custom::CustomFullConfig ||
+    return type == Configs::Custom::CustomOutbound || type == Configs::Custom::CustomEndpoint || type == Configs::Custom::CustomFullConfig ||
            type == Configs::Custom::CustomXrayOutbound || type == Configs::Custom::CustomXrayFullConfig;
 }
 
@@ -266,8 +266,11 @@ void DialogEditProfile::setupTypeList() {
         const QString t = protocol.Id();
         if (protocol.id == "dnstt") {
             addNamedType(tr("DNSTT / VayDNS"), t);
+        } else if (protocol.id == "wireguard") {
+            addNamedType(tr("WireGuard / AmneziaWG"), t);
         } else if (protocol.id == "custom") {
             addNamedType(tr("Custom (%1 outbound)").arg(software_core_name), Configs::Custom::CustomOutbound);
+            addNamedType(tr("Custom (%1 endpoint)").arg(software_core_name), Configs::Custom::CustomEndpoint);
             addNamedType(tr("Custom (%1 config)").arg(software_core_name), Configs::Custom::CustomFullConfig);
             addNamedType(tr("Custom (Xray outbound)"), Configs::Custom::CustomXrayOutbound);
             addNamedType(tr("Custom (Xray config)"), Configs::Custom::CustomXrayFullConfig);

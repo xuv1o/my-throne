@@ -26,7 +26,7 @@
       <item row="0" column="0">
        <widget class="QLabel" name="label">
         <property name="text">
-         <string>Socks address</string>
+         <string>Proxy address</string>
         </property>
         <property name="buddy">
          <cstring>socks_address</cstring>
@@ -43,7 +43,7 @@
       <item row="1" column="0">
        <widget class="QLabel" name="label_2">
         <property name="text">
-         <string>Socks port</string>
+         <string>Proxy port</string>
         </property>
         <property name="buddy">
          <cstring>socks_port</cstring>
@@ -55,6 +55,17 @@
         <property name="text">
          <string notr="true">1080</string>
         </property>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="proxy_type_label">
+        <property name="text"><string>Proxy type</string></property>
+        <property name="buddy"><cstring>proxy_type</cstring></property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QComboBox" name="proxy_type">
+        <property name="toolTip"><string>Use the type of proxy listener exposed by the extra core. HTTP CONNECT carries TCP.</string></property>
        </widget>
       </item>
      </layout>
@@ -171,6 +182,7 @@
  <tabstops>
   <tabstop>socks_address</tabstop>
   <tabstop>socks_port</tabstop>
+  <tabstop>proxy_type</tabstop>
   <tabstop>path_combo</tabstop>
   <tabstop>path_button</tabstop>
   <tabstop>no_logs</tabstop>

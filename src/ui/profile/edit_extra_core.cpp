@@ -9,6 +9,8 @@
 EditExtraCore::EditExtraCore(QWidget *parent) : QWidget(parent),
                                                 ui(new Ui::EditExtraCore) {
     ui->setupUi(this);
+    ui->proxy_type->addItem(tr("SOCKS5"), QStringLiteral("socks"));
+    ui->proxy_type->addItem(tr("HTTP CONNECT"), QStringLiteral("http"));
 }
 
 EditExtraCore::~EditExtraCore() {
@@ -22,6 +24,7 @@ void EditExtraCore::onStart(std::shared_ptr<Configs::Profile> _ent) {
     ui->socks_address->setText(outbound->socksAddress);
     ui->socks_port->setValidator(QRegExpValidator_Number);
     ui->socks_port->setText(Int2String(outbound->socksPort));
+    ui->proxy_type->setCurrentIndex(qMax(0, ui->proxy_type->findData(outbound->proxyType)));
     ui->config->setPlainText(outbound->extraCoreConf);
     ui->args->setText(outbound->extraCoreArgs);
     ui->no_logs->setChecked(outbound->noLogs);
@@ -50,6 +53,7 @@ bool EditExtraCore::onEnd() {
     auto outbound = ent->ExtraCore();
     outbound->socksAddress = ui->socks_address->text().trimmed();
     outbound->socksPort = ui->socks_port->text().trimmed().toInt();
+    outbound->proxyType = ui->proxy_type->currentData().toString();
     outbound->extraCoreConf = ui->config->toPlainText();
     outbound->extraCorePath = ui->path_combo->currentText().trimmed();
     outbound->extraCoreArgs = ui->args->text().trimmed();
